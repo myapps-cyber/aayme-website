@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { getSession, logout, ROLE_HOME } from '@/lib/api';
 import { cartCount, useCart } from '@/lib/cart';
 import { SiteFooter } from './SiteFooter';
+import { Storefront } from './Storefront';
 
 const NAV: Record<string, [string, string][]> = {
   customer: [['/market', 'Stores'], ['/market/basket', 'Basket'], ['/market/orders', 'My orders'], ['/market/notifications', 'Offers for you'], ['/market/account', 'Account']],
@@ -26,6 +27,7 @@ export function Shell({ roles, children }: { roles: string[]; children: React.Re
     if (!s) router.replace('/login'); else if (!key.split(',').includes(s.role)) router.replace(ROLE_HOME[s.role] ?? '/login'); else setRole(s.role);
   }, [router, key]);
   if (!role) return null;
+  if (role === 'customer') return <Storefront>{children}</Storefront>;   // a customer's pages look like the shop
   return (
     <>
       <header className="hdr">

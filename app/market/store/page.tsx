@@ -1,17 +1,21 @@
 'use client';
+import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Shell } from '@/components/Shell';
+import { Storefront, signInHref } from '@/components/Storefront';
 import { AdBanners, BasketFloat, Empty, Failed, Loading, Picture, ProductCard, Ticker } from '@/components/market';
-import { api, inr, mediaUrl } from '@/lib/api';
+import { api, browsePath, getSession, inr, mediaUrl } from '@/lib/api';
 import { useDebounced, useGet } from '@/lib/hooks';
+import { placeQuery, usePlace } from '@/lib/place';
 
 function Store({ id }: { id: string }) {
   const [category, setCategory] = useState('');
   const [text, setText] = useState('');
   const q = useDebounced(text.trim());
-  const view = useGet<any>(`/customer/stores/${id}`);
-  const products = useGet<any>(`/customer/stores/${id}/products`, { category, q });
+  const place = usePlace();
+  const base = browsePath();
+  const view = useGet<any>(`${base}/stores/${id}`, placeQuery(place));
+  const products = useGet<any>(`${base}/stores/${id}/products`, { category, q });
   const [pinned, setPinned] = useState(false);
   if (view.error) return <div className="page"><Failed error={view.error} retry={view.reload} /></div>;
   if (!view.data) return <div className="page"><Loading /></div>;
@@ -36,7 +40,9 @@ function Store({ id }: { id: string }) {
         <div className="acts">
           {s.phone && <a className="btn ghost sm" href={`tel:${s.phone}`}>Call</a>}
           {links.map(([l, u]) => <a key={l} className="btn ghost sm" href={u!} target="_blank" rel="noreferrer noopener">{l}</a>)}
-          <button className="btn ghost sm" disabled={pinned} onClick={() => api('/customer/pin', { body: { retailer_id: s.id } }).then(() => setPinned(true)).catch((e) => alert(e.message))}>{pinned ? '📌 Pinned' : 'Pin to home'}</button>
+          {getSession()?.role === 'customer'
+            ? <button className="btn ghost sm" disabled={pinned} onClick={() => api('/customer/pin', { body: { retailer_id: s.id } }).then(() => setPinned(true)).catch((e) => alert(e.message))}>{pinned ? '📌 Pinned' : 'Pin to home'}</button>
+            : !getSession() && <Link className="btn ghost sm" href={signInHref(`/market/store?id=${s.id}`)}>Sign in to pin</Link>}
         </div>
       </div>
       {s.notice && <Ticker text={s.notice} />}
@@ -57,4 +63,4 @@ function Store({ id }: { id: string }) {
   );
 }
 function FromUrl() { const id = useSearchParams().get('id') ?? ''; return /^\d+$/.test(id) ? <Store key={id} id={id} /> : <div className="page"><Empty text="Store not found." /></div>; }
-export default function Page() { return <Shell roles={['customer']}><Suspense><FromUrl /></Suspense></Shell>; }
+export default function Page() { return <Storefront><Suspense><FromUrl /></Suspense></Storefront>; }

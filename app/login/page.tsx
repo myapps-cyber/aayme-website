@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ApiError, getSession, login, ROLE_HOME } from '@/lib/api';
+import { ApiError, getSession, login, ROLE_HOME, safeNext } from '@/lib/api';
 import { SiteFooter } from '@/components/SiteFooter';
 
 const FEATURES = [
@@ -20,11 +20,13 @@ export default function Landing() {
   const [needCode, setNeedCode] = useState(false);   // admin and company staff get a 6-digit code by email
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { const s = getSession(); if (s) router.replace(ROLE_HOME[s.role] ?? '/shop'); }, [router]);
+  const nextPage = () => safeNext(new URLSearchParams(window.location.search).get('next'));
+  const homeOf = (role: string) => (role === 'customer' ? nextPage() : null) ?? ROLE_HOME[role] ?? '/shop';
+  useEffect(() => { const s = getSession(); if (s) router.replace(homeOf(s.role)); }, [router]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
-    try { const role = await login(phone.trim(), password, code.trim() || undefined); router.replace(ROLE_HOME[role] ?? '/shop'); }
+    try { const role = await login(phone.trim(), password, code.trim() || undefined); router.replace(homeOf(role)); }
     catch (err: any) { if (err instanceof ApiError && err.code === 'TOTP_REQUIRED') setNeedCode(true); setError(err.message ?? 'Could not sign in'); } finally { setBusy(false); }
   }
   return (
@@ -52,7 +54,7 @@ export default function Landing() {
           {error && <div className="err" role="alert">{error}</div>}
           <button className="btn block" disabled={busy || !phone || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>
           <Link href="/forgot" className="small" style={{ fontWeight: 700 }}>Forgot password?</Link>
-          <p className="muted small" style={{ margin: 0 }}>Shopping from a local store? <Link href="/register"><u>Create a customer account</u></Link>. Retailer and distributor accounts are created by your distributor or the AAYME team.</p>
+          <p className="muted small" style={{ margin: 0 }}>Shopping from a local store? <Link href={`/register${typeof window !== 'undefined' ? window.location.search : ''}`}><u>Create a customer account</u></Link>. Retailer and distributor accounts are created by your distributor or the AAYME team.</p>
         </form>
       </section>
     </main>

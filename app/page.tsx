@@ -1,1 +1,1 @@
-export { default } from './shop/page';
+export { default } from './market/page';

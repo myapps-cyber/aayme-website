@@ -1,27 +1,30 @@
 'use client';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Shell } from '@/components/Shell';
+import { Storefront } from '@/components/Storefront';
 import { AdBanners, BasketFloat, Empty, Failed, Loading, ProductCard } from '@/components/market';
+import { browsePath } from '@/lib/api';
 import { useGet } from '@/lib/hooks';
+import { placeQuery, usePlace } from '@/lib/place';
 
 const PRICES: [string, number | undefined, number | undefined][] = [['Any price', undefined, undefined], ['Under ₹100', undefined, 100], ['₹100 – ₹500', 100, 500], ['₹500 – ₹2,000', 500, 2000], ['Over ₹2,000', 2000, undefined]];
 
-function Category({ name, q }: { name: string; q: string }) {
-  const [sub, setSub] = useState('');
+function Category({ name, q, initialSub }: { name: string; q: string; initialSub: string }) {
+  const place = usePlace();
+  const [sub, setSub] = useState(initialSub);
   const [brand, setBrand] = useState('');
   const [sort, setSort] = useState('relevance');
   const [price, setPrice] = useState(0);
   const [inStock, setInStock] = useState(false);
   const [limit, setLimit] = useState(30);
   const [, lo, hi] = PRICES[price];
-  const r = useGet<any>('/customer/products', { category: name, q, sub_category: sub, brand, sort, min_price: lo, max_price: hi, in_stock: inStock ? '1' : undefined, limit });
+  const r = useGet<any>(`${browsePath()}/products`, { ...placeQuery(place), category: name, q, sub_category: sub, brand, sort, min_price: lo, max_price: hi, in_stock: inStock ? '1' : undefined, limit });
   const f = r.data?.facets;
   const pick = (s: string) => { setSub(s); setBrand(''); };
   return (
     <div className="page">
       <AdBanners position="category" />
-      <h1>{name || 'All products'}</h1>
+      <h1>{name || (q ? `Results for “${q}”` : 'All products')}</h1>
       {!!f?.sub_categories.length && (
         <div className="chips">
           <button className={`chip ${!sub ? 'on' : ''}`} onClick={() => pick('')}>All</button>
@@ -45,7 +48,7 @@ function Category({ name, q }: { name: string; q: string }) {
 }
 function FromUrl() {
   const p = useSearchParams();
-  const name = p.get('name') ?? ''; const q = p.get('q') ?? '';
-  return <Category key={`${name}|${q}`} name={name} q={q} />;
+  const name = p.get('name') ?? ''; const q = p.get('q') ?? ''; const sub = p.get('sub') ?? '';
+  return <Category key={`${name}|${q}|${sub}`} name={name} q={q} initialSub={sub} />;
 }
-export default function Page() { return <Shell roles={['customer']}><Suspense><FromUrl /></Suspense></Shell>; }
+export default function Page() { return <Storefront><Suspense><FromUrl /></Suspense></Storefront>; }

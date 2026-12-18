@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, getSession, openSession, ROLE_HOME } from '@/lib/api';
+import { api, getSession, openSession, ROLE_HOME, safeNext } from '@/lib/api';
 import { askPlace } from '@/lib/hooks';
 import { SiteFooter } from '@/components/SiteFooter';
 
@@ -33,7 +33,7 @@ export default function Register() {
         ...(f.address?.trim() ? { address: f.address.trim() } : {}), ...(f.pincode ? { pincode: f.pincode } : {}), ...(pos ?? {}), ...(store ? { store_code: store } : {}),
       } });
       openSession({ id: r.id, role: 'customer', access_token: r.access_token, refresh_token: r.refresh_token });
-      router.replace('/market');
+      router.replace(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/market');
     } catch (err: any) { setError(err.message); } finally { setBusy(false); }
   }
   return (

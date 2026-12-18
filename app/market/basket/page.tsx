@@ -1,16 +1,18 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Shell } from '@/components/Shell';
+import { Storefront, signInHref } from '@/components/Storefront';
 import { Empty, Picture, Qty } from '@/components/market';
-import { api, inr } from '@/lib/api';
+import { api, browsePath, getSession, inr } from '@/lib/api';
 import { cartTotal, clearCart, setCartQty, useCart } from '@/lib/cart';
 import { useGet } from '@/lib/hooks';
 
 function Basket() {
   const cart = useCart();
-  const me = useGet<any>('/customer/me');
-  const store = useGet<any>(cart.store_id ? `/customer/stores/${cart.store_id}` : null);
+  const [role, setRole] = useState<string | null | undefined>(undefined);   // undefined until the browser has been asked
+  useEffect(() => { setRole(getSession()?.role ?? null); }, []);
+  const me = useGet<any>(role === 'customer' ? '/customer/me' : null);
+  const store = useGet<any>(cart.store_id ? `${browsePath()}/stores/${cart.store_id}` : null);
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [method, setMethod] = useState<'cod' | 'upi'>('cod');
@@ -58,12 +60,12 @@ function Basket() {
           </div>
         ))}
       </div>
-      <div className="box" style={{ display: 'grid', gap: 12 }}>
+      {role === 'customer' && <div className="box" style={{ display: 'grid', gap: 12 }}>
         <div><label className="f" htmlFor="addr">Delivery address</label><textarea id="addr" className="input" rows={3} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={255} /></div>
         <div><label className="f" htmlFor="note">Note for the store (optional)</label><input id="note" className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></div>
         <label className="check"><input type="radio" checked={method === 'cod'} onChange={() => setMethod('cod')} />Cash on delivery</label>
         {s?.accepts_upi && <label className="check"><input type="radio" checked={method === 'upi'} onChange={() => setMethod('upi')} />UPI</label>}
-      </div>
+      </div>}
       <div className="box" style={{ display: 'grid', gap: 6 }}>
         <div className="row-between"><span className="muted">Items total</span><span>{inr(subtotal)}</span></div>
         <div className="row-between"><span className="muted">Delivery fee</span><span>{fee ? inr(fee) : 'Free'}</span></div>
@@ -73,8 +75,16 @@ function Basket() {
       {s && !s.open_now && <div className="box err">This store is closed right now.</div>}
       {store.error && <div className="box err">{store.error.message}</div>}
       {error && <div className="box err" role="alert">{error}</div>}
-      <button className="btn gold block" disabled={busy || !s || !s.open_now || under > 0 || address.trim().length < 3} onClick={place}>{busy ? 'Placing order…' : `Place order · ${inr(subtotal + fee)}`}</button>
+      {role === null && (
+        <div className="box" style={{ display: 'grid', gap: 10 }}>
+          <b>Sign in to place your order</b>
+          <span className="muted small">Your basket is kept. After you sign in or create an account you come straight back here.</span>
+          <div className="acts"><Link className="btn gold" href={signInHref('/market/basket')}>Sign in</Link><Link className="btn ghost" href="/register?next=%2Fmarket%2Fbasket">Create account</Link></div>
+        </div>
+      )}
+      {role && role !== 'customer' && <div className="box err">You are signed in with a business account. Orders from this basket need a customer account.</div>}
+      {role === 'customer' && <button className="btn gold block" disabled={busy || !s || !s.open_now || under > 0 || address.trim().length < 3} onClick={place}>{busy ? 'Placing order…' : `Place order · ${inr(subtotal + fee)}`}</button>}
     </div>
   );
 }
-export default function Page() { return <Shell roles={['customer']}><Basket /></Shell>; }
+export default function Page() { return <Storefront><Basket /></Storefront>; }

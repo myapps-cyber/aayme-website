@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { api, inr, mediaUrl } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { api, getSession, inr, mediaUrl } from '@/lib/api';
 import { useGet } from '@/lib/hooks';
+import { usePlace } from '@/lib/place';
 import { cartCount, cartQty, cartTotal, setCartQty, useCart } from '@/lib/cart';
 
 export function Picture({ src, alt }: { src?: string | null; alt: string }) {
@@ -57,19 +58,58 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
 
 export const Ticker = ({ text }: { text: string }) => <div className="ticker" role="status"><span>📢 {text}</span></div>;
 
-/** The company's and paid advertisement banners for one place. Nothing is shown when there are none. */
+/** The company's and paid advertisement banners for one place (for anyone: a signed-in customer's own pincode, or the one chosen on the site). */
+export function useAds(position: 'home' | 'category' | 'store'): any[] {
+  const place = usePlace();
+  const customer = typeof window !== 'undefined' && getSession()?.role === 'customer';
+  const { data } = useGet<any>(customer ? '/ads/live' : '/browse/ads', { position, ...(customer || !place?.pincode ? {} : { pincode: place.pincode }) });
+  return data?.banners ?? [];
+}
+const adClick = (id: number) => { if (getSession()?.role === 'customer') api(`/ads/${id}/click`, { method: 'POST', body: {} }).catch(() => {}); };
+
+/** Nothing is shown when there are no banners. */
 export function AdBanners({ position }: { position: 'home' | 'category' | 'store' }) {
-  const { data } = useGet<any>('/ads/live', { position });
-  if (!data?.banners.length) return null;
-  const click = (id: number) => { api(`/ads/${id}/click`, { method: 'POST', body: {} }).catch(() => {}); };
+  const banners = useAds(position);
+  if (!banners.length) return null;
   return (
     <div className="banners">
-      {data.banners.map((b: any) => {
+      {banners.map((b: any) => {
         const img = <img src={mediaUrl(b.image_url)!} alt={b.title} />;
         return b.retailer_id
-          ? <Link key={b.id} href={`/market/store?id=${b.retailer_id}`} className="banner" onClick={() => click(b.id)}>{img}</Link>
-          : <button key={b.id} className="banner" onClick={() => click(b.id)}>{img}</button>;
+          ? <Link key={b.id} href={`/market/store?id=${b.retailer_id}`} className="banner" onClick={() => adClick(b.id)}>{img}</Link>
+          : <button key={b.id} className="banner" onClick={() => adClick(b.id)}>{img}</button>;
       })}
+    </div>
+  );
+}
+
+export interface Slide { key: string; href?: string; image?: string | null; title: string; sub?: string; tag?: string; bg?: string; onClick?: () => void }
+/** The big banner at the top of the home page: turns by itself every few seconds (not for people who asked for less motion), with arrows and dots. */
+export function HeroSlider({ slides }: { slides: Slide[] }) {
+  const [at, setAt] = useState(0);
+  const [hold, setHold] = useState(false);
+  const n = slides.length;
+  useEffect(() => {
+    if (n < 2 || hold || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setAt((i) => (i + 1) % n), 5000);
+    return () => clearInterval(t);
+  }, [n, hold]);
+  if (!n) return null;
+  const i = at % n;
+  const s = slides[i];
+  const inner = (<>
+    {s.image && <img src={mediaUrl(s.image)!} alt={s.title} />}
+    {(!s.image || s.sub) && <span className="txt"><span className="small" style={{ opacity: .8, fontWeight: 700 }}>{s.tag}</span><b>{s.title}</b>{s.sub && <span>{s.sub}</span>}</span>}
+  </>);
+  return (
+    <div className="hero2" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)} role="region" aria-roledescription="carousel" aria-label="Offers">
+      {s.href ? <Link href={s.href} className={`slide ${s.image ? '' : 'plain'}`} style={s.image ? undefined : { background: s.bg }} onClick={s.onClick}>{inner}</Link>
+        : <button className={`slide ${s.image ? '' : 'plain'}`} style={s.image ? undefined : { background: s.bg }} onClick={s.onClick}>{inner}</button>}
+      {n > 1 && (<>
+        <button className="nav prev" aria-label="Previous offer" onClick={() => setAt((i + n - 1) % n)}>‹</button>
+        <button className="nav next" aria-label="Next offer" onClick={() => setAt((i + 1) % n)}>›</button>
+        <div className="dots">{slides.map((x, k) => <button key={x.key} aria-label={`Offer ${k + 1}`} aria-current={k === i} className={k === i ? 'on' : ''} onClick={() => setAt(k)} />)}</div>
+      </>)}
     </div>
   );
 }

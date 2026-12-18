@@ -53,6 +53,10 @@ export function openSession(s: Session): string {
 export async function login(phone: string, password: string, totp?: string): Promise<string> {
   return openSession(await api<Session>('/auth/login', { body: { phone, password, ...(totp ? { totp } : {}) }, auth: false }));
 }
+/** Browsing (home, stores, products, search) works for anyone; a signed-in customer's own saved place and pinned store are used. */
+export const browsePath = (): string => (getSession()?.role === 'customer' ? '/customer' : '/browse');
+/** A page to return to after signing in: only a path on this site. */
+export const safeNext = (v: string | null): string | null => (v && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\') ? v : null);
 export const logout = () => { setSession(null); window.location.href = '/login'; };
 export const mediaUrl = (p?: string | null) => (p ? (p.startsWith('http') ? p : `${API_URL}${p}`) : null);
 

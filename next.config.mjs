@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 // With API_PROXY_TARGET set and NEXT_PUBLIC_API_URL=/ (local development), the browser talks to this site and Next forwards /api/v1 to the real API,
 // so the API does not need to list http://localhost:3200 in its CORS_ORIGIN. A deployed site sets NEXT_PUBLIC_API_URL to the API address instead.
-const target = (process.env.API_PROXY_TARGET ?? 'https://amapi-sage.vercel.app').replace(/\/$/, '');
+const target = (process.env.API_PROXY_TARGET ?? 'https://api.aayme.com').replace(/\/$/, '');
 const api = (process.env.NEXT_PUBLIC_API_URL ?? '').startsWith('http') ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '') : target;
 
 export default {
