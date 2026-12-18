@@ -98,7 +98,7 @@ function Products() {
   const close = () => { setEditing(null); q.reload(); };
   return (
     <div className="page narrow">
-      <div className="row-between"><h1>Products</h1>{!editing && <button className="btn" onClick={() => setEditing('new')}>+ Add product or service</button>}</div>
+      <div className="row-between"><h1>Products</h1>{!editing && <div className="acts"><a className="btn ghost sm" href="/store/import">Copy from distributor</a><a className="btn ghost sm" href="/store/stock">Stock</a><button className="btn" onClick={() => setEditing('new')}>+ Add product or service</button></div>}</div>
       {editing ? <Form key={editing === 'new' ? 'new' : editing.id} product={editing === 'new' ? null : editing} categories={q.data?.categories ?? []} onDone={close} onCancel={() => setEditing(null)} /> : (<>
         <input className="input" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Name, brand, SKU or barcode" aria-label="Search your products" />
         <div className="chips">{TABS.map(([v, l]) => <button key={v} className={`chip ${status === v ? 'on' : ''}`} onClick={() => setStatus(v)}>{l}</button>)}</div>
@@ -116,7 +116,7 @@ function Products() {
             </button>
           ))}
       </>)}
-      <div className="muted small">Copying from your distributor&apos;s catalogue and barcode scanning are in the AAYME app.</div>
+      <div className="muted small">Camera barcode scanning is in the AAYME app. On the website, type a barcode or use a USB scanner on the Billing page.</div>
     </div>
   );
 }
