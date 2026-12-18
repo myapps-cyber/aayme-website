@@ -9,16 +9,16 @@ import { Storefront } from './Storefront';
 
 const NAV: Record<string, [string, string][]> = {
   customer: [['/market', 'Stores'], ['/market/basket', 'Basket'], ['/market/orders', 'My orders'], ['/market/notifications', 'Offers for you'], ['/market/account', 'Account']],
-  retailer: [['/store', 'My store'], ['/store/orders', 'Customer orders'], ['/store/pos', 'Billing'], ['/store/daybook', 'Day book'], ['/store/products', 'Products'], ['/store/offers', 'Offers'], ['/store/ads', 'Advertise'], ['/store/customers', 'Customers'], ['/store/khata', 'Khata'], ['/store/settings', 'Settings'], ['/shop', 'Wholesale shop']],
-  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/reports', 'Reports'], ['/dist/pricing', 'Pricing'], ['/dist/returns', 'Returns'], ['/dist/inventory', 'Inventory'], ['/dist/disputes', 'Disputes'], ['/dist/commission', 'Commission'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
+  retailer: [['/store', 'My store'], ['/store/orders', 'Customer orders'], ['/store/pos', 'Billing'], ['/store/daybook', 'Day book'], ['/store/products', 'Products'], ['/store/offers', 'Offers'], ['/store/ads', 'Advertise'], ['/store/customers', 'Customers'], ['/store/khata', 'Khata'], ['/offers', 'Distributor offers'], ['/chat', 'Chat'], ['/store/settings', 'Settings'], ['/shop', 'Wholesale shop']],
+  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/reports', 'Reports'], ['/dist/pricing', 'Pricing'], ['/dist/returns', 'Returns'], ['/dist/inventory', 'Inventory'], ['/dist/offers', 'Offers'], ['/chat', 'Chat'], ['/dist/disputes', 'Disputes'], ['/dist/commission', 'Commission'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
   employee: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/returns', 'Returns']],
   admin: [['/admin', 'Distributors'], ['/admin/staff', 'Company staff'], ['/admin/subscriptions', 'Retailer subscriptions'], ['/admin/taxonomy', 'Categories & brands'], ['/admin/banners', 'Banners & advertising']],
 };
 
 /** Menu entries kept under "More" on wide screens so the bar stays short (on narrow screens every entry shows and the bar scrolls). */
 const MORE: Record<string, string[]> = {
-  retailer: ['/store/offers', '/store/ads', '/store/customers'],
-  distributor: ['/dist/pricing', '/dist/returns', '/dist/inventory', '/dist/disputes', '/dist/commission', '/dist/sales', '/dist/team'],
+  retailer: ['/store/offers', '/store/ads', '/store/customers', '/offers', '/chat'],
+  distributor: ['/dist/pricing', '/dist/returns', '/dist/inventory', '/dist/disputes', '/dist/offers', '/chat', '/dist/commission', '/dist/sales', '/dist/team'],
 };
 
 /** Page frame for the signed-in areas: checks the role, shows the menu for it, and renders the page only when allowed. */

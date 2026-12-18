@@ -69,6 +69,7 @@ function Detail() {
           {actions.map((a) => <button key={a.to} className="btn sm" style={a.bad ? { background: 'var(--danger)' } : undefined} disabled={busy} onClick={() => move(a.to)}>{a.label}</button>)}
           {o.status === 'placed' && role === 'distributor' && <button className="btn ghost sm" onClick={() => { setQty(Object.fromEntries(o.items.map((i: any) => [i.product_id, i.qty]))); setAdjusting(true); }}>Accept less…</button>}
           {o.invoice_no && <button className="btn ghost sm" onClick={invoice}>Open invoice</button>}
+          {o.invoice_no && role === 'distributor' && <Link className="btn ghost sm" href={`/dist/einvoice?order_id=${o.id}`}>E-invoice &amp; e-way bill</Link>}
         </div>
       )}
 
