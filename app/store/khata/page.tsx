@@ -87,7 +87,7 @@ function Khata() {
             <b style={{ fontSize: 30 }}>{inr(due)}</b>
             <div className="acts">
               {due > 0 && <button className="btn gold" onClick={() => setPaying((p) => !p)}>{paying ? 'Close' : 'Pay now'}</button>}
-              <button className="btn ghost light sm" onClick={download}>Download statement</button>
+              <button className="btn ghost light sm" onClick={download}>Download statement</button><a className="btn ghost light sm" href="/disputes">My disputes</a>
             </div>
           </div>
           {paying && id && <Pay id={id} due={due} onDone={() => { setPaying(false); st.reload(); pays.reload(); say('Sent. Your distributor will confirm it.'); }} />}

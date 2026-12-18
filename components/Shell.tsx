@@ -10,9 +10,15 @@ import { Storefront } from './Storefront';
 const NAV: Record<string, [string, string][]> = {
   customer: [['/market', 'Stores'], ['/market/basket', 'Basket'], ['/market/orders', 'My orders'], ['/market/notifications', 'Offers for you'], ['/market/account', 'Account']],
   retailer: [['/store', 'My store'], ['/store/orders', 'Customer orders'], ['/store/pos', 'Billing'], ['/store/daybook', 'Day book'], ['/store/products', 'Products'], ['/store/offers', 'Offers'], ['/store/ads', 'Advertise'], ['/store/customers', 'Customers'], ['/store/khata', 'Khata'], ['/store/settings', 'Settings'], ['/shop', 'Wholesale shop']],
-  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/pricing', 'Pricing'], ['/dist/returns', 'Returns'], ['/dist/commission', 'Commission'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
+  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/reports', 'Reports'], ['/dist/pricing', 'Pricing'], ['/dist/returns', 'Returns'], ['/dist/inventory', 'Inventory'], ['/dist/disputes', 'Disputes'], ['/dist/commission', 'Commission'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
   employee: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/returns', 'Returns']],
   admin: [['/admin', 'Distributors'], ['/admin/staff', 'Company staff'], ['/admin/subscriptions', 'Retailer subscriptions'], ['/admin/taxonomy', 'Categories & brands'], ['/admin/banners', 'Banners & advertising']],
+};
+
+/** Menu entries kept under "More" on wide screens so the bar stays short (on narrow screens every entry shows and the bar scrolls). */
+const MORE: Record<string, string[]> = {
+  retailer: ['/store/offers', '/store/ads', '/store/customers'],
+  distributor: ['/dist/pricing', '/dist/returns', '/dist/inventory', '/dist/disputes', '/dist/commission', '/dist/sales', '/dist/team'],
 };
 
 /** Page frame for the signed-in areas: checks the role, shows the menu for it, and renders the page only when allowed. */
@@ -28,16 +34,24 @@ export function Shell({ roles, children }: { roles: string[]; children: React.Re
   }, [router, key]);
   if (!role) return null;
   if (role === 'customer') return <Storefront>{children}</Storefront>;   // a customer's pages look like the shop
+  const link = (href: string, label: string, cls?: string) => {
+    const on = href === NAV[role][0][0] ? path === href : path.startsWith(href);
+    return <Link key={`${cls ?? ''}${href}`} href={href} className={cls} style={{ whiteSpace: 'nowrap', ...(on ? { background: '#ffffff1f' } : {}) }}>{label}{href === '/market/basket' && !!count && <span className="badge">{count}</span>}</Link>;
+  };
   return (
     <>
       <header className="hdr">
-        <div className="container row" style={{ overflowX: 'auto' }}>
+        <div className="container row shellrow">
           <Link href={NAV[role][0][0]} className="brand"><img src="/logo.png" alt="" />AAYME</Link>
           <nav>
-            {NAV[role].map(([href, label]) => {
-              const on = href === NAV[role][0][0] ? path === href : path.startsWith(href);
-              return <Link key={href} href={href} style={{ whiteSpace: 'nowrap', ...(on ? { background: '#ffffff1f' } : {}) }}>{label}{href === '/market/basket' && !!count && <span className="badge">{count}</span>}</Link>;
-            })}
+            {NAV[role].filter(([h]) => !(MORE[role] ?? []).includes(h)).map(([href, label]) => link(href, label))}
+            {!!(MORE[role] ?? []).length && (
+              <details className="more only-wide">
+                <summary style={{ background: (MORE[role] ?? []).some((h) => path.startsWith(h)) ? '#ffffff1f' : undefined }}>More ▾</summary>
+                <div>{NAV[role].filter(([h]) => (MORE[role] ?? []).includes(h)).map(([href, label]) => link(href, label))}</div>
+              </details>
+            )}
+            {NAV[role].filter(([h]) => (MORE[role] ?? []).includes(h)).map(([href, label]) => link(href, label, 'only-narrow'))}
             <button onClick={logout} style={{ whiteSpace: 'nowrap' }}>Sign out</button>
           </nav>
         </div>
