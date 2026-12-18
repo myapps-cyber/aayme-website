@@ -17,7 +17,7 @@ function Users() {
   const [flash, say] = useFlash();
   async function toggle(u: any) {
     if (!window.confirm(`${u.is_active ? 'Suspend' : 'Restore'} ${u.name} (${u.phone})?${u.is_active ? ' They will be signed out everywhere.' : ''}`)) return;
-    try { await api(`/admin/users/${u.id}/status`, { method: 'PUT', body: { is_active: !u.is_active } }); say(u.is_active ? 'Suspended' : 'Restored'); list.reload(); } catch (e: any) { say(e.message, true); }
+    try { await api(`/admin/users/${u.id}/status`, { body: { is_active: !u.is_active } }); say(u.is_active ? 'Suspended' : 'Restored'); list.reload(); } catch (e: any) { say(e.message, true); }
   }
   return (
     <div className="page narrow">
