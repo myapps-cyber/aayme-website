@@ -75,6 +75,7 @@ export default function Retailers() {
               <b>{selecting ? (picked.includes(r.id) ? '☑ ' : '☐ ') : ''}{r.shop_name}</b>
               <div className="muted small">{r.name} · {r.phone} · {r.pincode}</div>
               <div className="muted small">Managed by {r.managed_by_name ?? 'distributor'} · due {inr(Number(r.balance_due_paise) / 100)}{r.category_names ? ` · ${r.category_names}` : ''}</div>
+              {!selecting && <div style={{ marginTop: 8 }}><Link className="btn ghost sm" href={`/dist/ledger?retailer_id=${r.id}&name=${encodeURIComponent(r.shop_name)}`}>Khata</Link></div>}
             </div>
           ))}
         </div>

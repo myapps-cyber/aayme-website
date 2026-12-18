@@ -102,7 +102,7 @@ function Khata() {
             </div>
             {inv.data.invoices.map((b: any) => { const late = b.days_overdue > 0 && b.status !== 'paid'; return (
               <div key={b.entry_id} className="box" style={{ display: 'grid', gap: 4 }}>
-                <span className="row-between"><b>{b.invoice_no ?? `Order #${b.order_id}`}</b><span className={`tag ${late ? 'bad' : TONE[b.status] ?? ''}`}>{late ? `overdue ${b.days_overdue}d` : b.status}</span></span>
+                <span className="row-between"><b>{b.invoice_no ?? (b.order_id ? `Order #${b.order_id}` : "Debit note")}</b><span className={`tag ${late ? 'bad' : TONE[b.status] ?? ''}`}>{late ? `overdue ${b.days_overdue}d` : b.status}</span></span>
                 <span className="muted small">{when(b.date)}{b.due_date ? ` · due ${new Date(b.due_date).toLocaleDateString('en-IN')}` : ''}</span>
                 <span className="muted small">Amount {inr(b.amount)} · paid {inr(b.paid)} · due {inr(b.outstanding)}</span>
               </div>); })}
