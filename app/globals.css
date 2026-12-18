@@ -142,3 +142,5 @@ main.container{min-height:60vh}
 @media(max-width:760px){.sf-hdr .sf-row{padding:8px 12px}.sf-hdr .sf-search{order:5;flex-basis:100%}.sf-acts .lbl{display:none}.hero2 .slide{aspect-ratio:16/8}.hero2 .slide .txt{padding:0 6%;max-width:none;width:88%}.hero2 .nav{display:none}.sf-toprow>span:first-child{display:none}.sf-toprow{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.hero2 *{transition:none!important}}
 @media(max-width:760px){.sf-trust{grid-template-columns:1fr 1fr}.sf-trust small{display:none}.sf-trust li{padding:10px;gap:8px}.sf-trust li>span{font-size:22px}}
+@media print{.noprint,.hdr,.lfoot,.sf-top,.sf-menu{display:none!important}body{background:#fff}.page{padding:0}.bill{border:0;box-shadow:none}}
+.hdr .container.row{scrollbar-width:none}.hdr .container.row::-webkit-scrollbar{display:none}
