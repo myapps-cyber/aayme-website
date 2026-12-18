@@ -1,0 +1,72 @@
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+const API = `${API_URL}/api/v1`;
+
+export class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } }
+interface Session { id: number; role: string; access_token: string; refresh_token: string }
+
+const KEY = 'aayme.session';
+export const getSession = (): Session | null => { if (typeof window === 'undefined') return null; try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } };
+export const setSession = (s: Session | null) => { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); };
+
+let refreshing: Promise<boolean> | null = null;
+async function refresh(): Promise<boolean> {
+  const s = getSession(); if (!s) return false;
+  refreshing ??= (async () => {
+    try {
+      const r = await fetch(`${API}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if (!r.ok) return false;
+      const t = await r.json(); setSession({ ...s, access_token: t.access_token, refresh_token: t.refresh_token }); return true;
+    } catch { return false; } finally { setTimeout(() => { refreshing = null; }, 0); }
+  })();
+  return refreshing;
+}
+
+export const newKey = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+export type Query = Record<string, string | number | undefined>;
+/** `file` sends the raw bytes of a picture as the body (the API's photo uploads). */
+export async function api<T = any>(path: string, o: { method?: string; body?: unknown; file?: Blob; query?: Query; idempotent?: string; auth?: boolean } = {}): Promise<T> {
+  const qs = o.query ? '?' + Object.entries(o.query).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : '';
+  const send = () => fetch(`${API}${path}${qs}`, {
+    method: o.method ?? (o.body || o.file ? 'POST' : 'GET'),
+    headers: { 'Content-Type': o.file ? o.file.type || 'application/octet-stream' : 'application/json', ...(o.auth !== false && getSession() ? { Authorization: `Bearer ${getSession()!.access_token}` } : {}), ...(o.idempotent ? { 'Idempotency-Key': o.idempotent } : {}) },
+    body: o.file ?? (o.body ? JSON.stringify(o.body) : undefined),
+  }).catch(() => { throw new ApiError(0, 'NETWORK', 'No connection to the server. Check your internet and try again.'); });
+  let res = await send();
+  if (res.status === 401 && o.auth !== false && getSession() && (await refresh())) res = await send();
+  if (res.status === 401 && o.auth !== false && getSession()) { setSession(null); if (typeof window !== 'undefined') window.location.href = '/login'; }
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'ERROR', data?.error?.message ?? `Request failed (${res.status})`);
+  return data as T;
+}
+
+export const ROLE_HOME: Record<string, string> = { customer: '/market', retailer: '/shop', distributor: '/dist', employee: '/dist', admin: '/admin' };
+const NO_WEB = 'This account type is not available on the website yet. Please use the AAYME app.';
+/** Keeps the session of a sign-in answer and returns the role. Roles without a web area are refused. */
+export function openSession(s: Session): string {
+  if (!ROLE_HOME[s.role]) throw new ApiError(403, 'WRONG_ROLE', NO_WEB);
+  setSession(s);
+  return s.role;
+}
+/** Signs in with phone + password and returns the role, so the site can open the right area. */
+export async function login(phone: string, password: string, totp?: string): Promise<string> {
+  return openSession(await api<Session>('/auth/login', { body: { phone, password, ...(totp ? { totp } : {}) }, auth: false }));
+}
+export const logout = () => { setSession(null); window.location.href = '/login'; };
+export const mediaUrl = (p?: string | null) => (p ? (p.startsWith('http') ? p : `${API_URL}${p}`) : null);
+
+export const inr = (v: string | number | null | undefined) => '₹' + Number(v ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const unitFor = (p: { price: string | number; tiers?: { min_qty: number; price: string | number }[] }, qty: number) => {
+  const t = [...(p.tiers ?? [])].filter((x) => qty >= x.min_qty).sort((a, b) => b.min_qty - a.min_qty)[0];
+  return Number(t ? t.price : p.price);
+};
+
+/** Redirects to the sign-in page unless someone with one of these roles is signed in. */
+export function allowed(roles: string[]): boolean { const s = getSession(); return !!s && roles.includes(s.role); }
+
+/** The Android app's Play Store page; empty until the app is published there (the links are then hidden). */
+export const PLAY_URL = process.env.NEXT_PUBLIC_PLAY_URL ?? '';
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? '';
+export const SUPPORT_PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '';
+export const COMPANY = process.env.NEXT_PUBLIC_COMPANY_NAME || 'AAYME';

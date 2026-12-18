@@ -1,0 +1,27 @@
+/** @type {import('next').NextConfig} */
+// With API_PROXY_TARGET set and NEXT_PUBLIC_API_URL=/ (local development), the browser talks to this site and Next forwards /api/v1 to the real API,
+// so the API does not need to list http://localhost:3200 in its CORS_ORIGIN. A deployed site sets NEXT_PUBLIC_API_URL to the API address instead.
+const target = (process.env.API_PROXY_TARGET ?? 'https://amapi-sage.vercel.app').replace(/\/$/, '');
+const api = (process.env.NEXT_PUBLIC_API_URL ?? '').startsWith('http') ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '') : target;
+
+export default {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  images: { unoptimized: true },
+  async rewrites() {
+    return process.env.API_PROXY_TARGET ? [{ source: '/api/v1/:path*', destination: `${target}/api/v1/:path*` }] : [];
+  },
+  // one privacy policy and one account-deletion page, kept by the API (the Play Store listing uses the same ones)
+  async redirects() {
+    return ['privacy', 'account-deletion'].map((p) => ({ source: `/${p}`, destination: `${api}/${p}`, permanent: false }));
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
+      { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+    ] }];
+  },
+};
