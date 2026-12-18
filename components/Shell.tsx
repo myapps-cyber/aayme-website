@@ -10,8 +10,8 @@ import { Storefront } from './Storefront';
 const NAV: Record<string, [string, string][]> = {
   customer: [['/market', 'Stores'], ['/market/basket', 'Basket'], ['/market/orders', 'My orders'], ['/market/notifications', 'Offers for you'], ['/market/account', 'Account']],
   retailer: [['/store', 'My store'], ['/store/orders', 'Customer orders'], ['/store/pos', 'Billing'], ['/store/daybook', 'Day book'], ['/store/products', 'Products'], ['/store/offers', 'Offers'], ['/store/ads', 'Advertise'], ['/store/customers', 'Customers'], ['/store/khata', 'Khata'], ['/store/settings', 'Settings'], ['/shop', 'Wholesale shop']],
-  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
-  employee: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers']],
+  distributor: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/collections', 'Collections'], ['/dist/payments', 'Payments'], ['/dist/pricing', 'Pricing'], ['/dist/returns', 'Returns'], ['/dist/commission', 'Commission'], ['/dist/sales', 'Subscription sales'], ['/dist/team', 'Team']],
+  employee: [['/dist', 'Dashboard'], ['/dist/orders', 'Orders'], ['/dist/catalog', 'Products'], ['/dist/retailers', 'Retailers'], ['/dist/returns', 'Returns']],
   admin: [['/admin', 'Distributors'], ['/admin/staff', 'Company staff'], ['/admin/subscriptions', 'Retailer subscriptions'], ['/admin/taxonomy', 'Categories & brands'], ['/admin/banners', 'Banners & advertising']],
 };
 

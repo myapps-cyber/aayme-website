@@ -23,6 +23,7 @@ export function Header({ query, onQuery, cartCount, onCart, active, publicRole }
           <Link href="/store">🛍️ <span className="lbl">My online store</span></Link>
           <Link href="/shop" style={active === 'shop' ? { background: '#ffffff1f' } : undefined}>🏪 <span className="lbl">Shop</span></Link>
           <Link href="/orders" style={active === 'orders' ? { background: '#ffffff1f' } : undefined}>📦 <span className="lbl">Orders</span></Link>
+          <Link href="/returns">↩️ <span className="lbl">Returns</span></Link>
           {onCart && <button onClick={onCart} aria-label="Open cart">🛒 <span className="lbl">Cart</span>{!!cartCount && <span className="badge">{cartCount}</span>}</button>}
           <button onClick={logout}>⎋ <span className="lbl">Sign out</span></button>
         </nav>

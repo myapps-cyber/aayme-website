@@ -48,6 +48,7 @@ function Detail() {
               <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 18 }}><span>Total</span><span>{inr(o.total)}</span></div>
             </div>
           </div>
+          {o.status === 'delivered' && <div className="acts"><Link className="btn ghost sm" href={`/returns/new?order_id=${o.id}`}>Return items from this order</Link><Link className="btn ghost sm" href="/returns">My returns</Link></div>}
         </div>
       )}
     </main>
