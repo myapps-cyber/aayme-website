@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { api, inr } from '@/lib/api';
+import { api, getSession, inr } from '@/lib/api';
 import { Shell, STATUS } from '@/components/Shell';
 
 const ROLES = ['distributor', 'employee'];
@@ -11,10 +11,12 @@ export default function Dashboard() {
   const [cat, setCat] = useState<any>(null);
   const [retailers, setRetailers] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [sub, setSub] = useState<any>(null);
   useEffect(() => {
     api('/orders', { query: { limit: 100 } }).then((r) => setOrders(r.orders)).catch((e) => { setError(e.message); setOrders([]); });
     api('/catalog', { query: { limit: 1 } }).then((r) => setCat(r.summary)).catch(() => {});
     api('/distributor/retailers').then((r) => setRetailers(r.retailers.length)).catch(() => {});
+    if (getSession()?.role === 'distributor') api('/subscription').then(setSub).catch(() => {});
   }, []);
   const count = (s: string) => (orders ?? []).filter((o) => o.status === s).length;
   const today = new Date().toDateString();
@@ -27,6 +29,12 @@ export default function Dashboard() {
   return (
     <Shell roles={ROLES}>
       <h2 style={{ margin: '20px 0 12px' }}>Dashboard</h2>
+      {sub && !sub.free_mode && sub.status !== 'active' && (
+        <div className="box" style={{ marginBottom: 12, borderColor: sub.status === 'expired' ? 'var(--danger)' : 'var(--gold, #f5b400)', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ flex: 1, minWidth: 220 }}><b>{sub.status === 'expired' ? 'Your subscription has ended.' : `Your subscription ends in ${sub.days_left} day${sub.days_left === 1 ? '' : 's'}.`}</b>{sub.pending ? ' A payment is waiting for confirmation.' : ' Renew to keep taking orders.'}</span>
+          <Link className="btn sm" href="/dist/subscription">{sub.pending ? 'See status' : 'Renew now'}</Link>
+        </div>
+      )}
       {error && <div className="box err">{error}</div>}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(190px,1fr))' }}>
         {tiles.map(([label, value, href]) => {
