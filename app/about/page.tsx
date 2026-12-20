@@ -28,7 +28,7 @@ export default function Home() {
     <>
       <header className="hdr">
         <div className="container row">
-          <Link href="/" className="brand"><img src="/logo.png" alt="" />AAYME</Link>
+          <Link href="/" className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link>
           <nav style={{ marginLeft: 'auto' }}>
             <a href="#features" className="hide-sm">Features</a>
             <a href="#how" className="hide-sm">How it works</a>

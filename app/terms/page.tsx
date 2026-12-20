@@ -20,7 +20,7 @@ const SECTIONS: [string, string][] = [
 export default function Terms() {
   return (
     <>
-      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo.png" alt="" />AAYME</Link></div></header>
+      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link></div></header>
       <main className="container">
         <div className="page narrow prose">
           <h1>Terms of use</h1>

@@ -6,7 +6,7 @@ export function SiteFooter() {
   return (
     <footer className="lfoot">
       <div className="container foot">
-        <div className="brand"><img src="/logo.png" alt="" />AAYME</div>
+        <div className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></div>
         <nav aria-label="Footer">
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>

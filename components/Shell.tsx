@@ -43,7 +43,7 @@ export function Shell({ roles, children }: { roles: string[]; children: React.Re
     <>
       <header className="hdr">
         <div className="container row shellrow">
-          <Link href={NAV[role][0][0]} className="brand"><img src="/logo.png" alt="" />AAYME</Link>
+          <Link href={NAV[role][0][0]} className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link>
           <nav>
             {NAV[role].filter(([h]) => !(MORE[role] ?? []).includes(h)).map(([href, label]) => link(href, label))}
             {!!(MORE[role] ?? []).length && (

@@ -33,7 +33,7 @@ export default function Forgot() {
   }
   return (
     <>
-      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo.png" alt="" />AAYME</Link><nav><Link href="/login" className="navbtn">Sign in</Link></nav></div></header>
+      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link><nav><Link href="/login" className="navbtn">Sign in</Link></nav></div></header>
       <main className="container">
         <form className="page narrow" style={{ margin: '24px auto', maxWidth: 440 }} onSubmit={(e) => { e.preventDefault(); if (sent) reset(); else send(); }}>
           <h1>Forgot password</h1>

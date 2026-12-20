@@ -90,7 +90,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
       </div></div>
       <header className="hdr sf-hdr">
         <div className="container row sf-row">
-          <Link href="/" className="brand"><img src="/logo.png" alt="" />AAYME</Link>
+          <Link href="/" className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link>
           <Location />
           <form className="search sf-search" role="search" onSubmit={(e) => { e.preventDefault(); const q = text.trim(); router.push(q ? `/market?q=${encodeURIComponent(q)}` : '/market'); }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

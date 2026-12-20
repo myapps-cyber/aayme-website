@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Contact · AAYME' };
 export default function Contact() {
   return (
     <>
-      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo.png" alt="" />AAYME</Link></div></header>
+      <header className="hdr"><div className="container row"><Link href="/" className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></Link></div></header>
       <main className="container">
         <div className="page narrow prose">
           <h1>Contact {COMPANY}</h1>

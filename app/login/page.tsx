@@ -33,7 +33,7 @@ export default function Landing() {
     <>
     <main className="land">
       <section className="left">
-        <div className="brand"><img src="/logo.png" alt="" />AAYME</div>
+        <div className="brand"><img src="/logo-wordmark-white.png" alt="AAYME" /></div>
         <h1 style={{ fontSize: 40, margin: 0, lineHeight: 1.15 }}>Your local business,<br />made simple.</h1>
         <p style={{ color: '#ffffffb3', fontSize: 17, margin: 0, maxWidth: 520 }}>One place for customers, retailers, distributors and the AAYME team: shopping, ordering, catalogue, collections and offers.</p>
         <div style={{ display: 'grid', gap: 16, marginTop: 8 }}>

@@ -27,17 +27,22 @@ export type Query = Record<string, string | number | undefined>;
 /** `file` sends the raw bytes of a picture as the body (the API's photo uploads). */
 export async function api<T = any>(path: string, o: { method?: string; body?: unknown; file?: Blob; query?: Query; idempotent?: string; auth?: boolean } = {}): Promise<T> {
   const qs = o.query ? '?' + Object.entries(o.query).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : '';
-  const send = () => fetch(`${API}${path}${qs}`, {
+  // a server that never answers must not leave a page loading for ever: give up after a while and say so
+  const send = () => { const stop = new AbortController(); const timer = setTimeout(() => stop.abort(), o.file ? 90_000 : 25_000); return fetch(`${API}${path}${qs}`, { signal: stop.signal,
     method: o.method ?? (o.body || o.file ? 'POST' : 'GET'),
     headers: { 'Content-Type': o.file ? o.file.type || 'application/octet-stream' : 'application/json', ...(o.auth !== false && getSession() ? { Authorization: `Bearer ${getSession()!.access_token}` } : {}), ...(o.idempotent ? { 'Idempotency-Key': o.idempotent } : {}) },
     body: o.file ?? (o.body ? JSON.stringify(o.body) : undefined),
-  }).catch(() => { throw new ApiError(0, 'NETWORK', 'No connection to the server. Check your internet and try again.'); });
+  }).catch((e) => { throw e?.name === 'AbortError' ? new ApiError(0, 'TIMEOUT', 'The server is taking too long to answer. Please try again in a minute.') : new ApiError(0, 'NETWORK', 'No connection to the server. Check your internet and try again.'); }).finally(() => clearTimeout(timer)); };
   let res = await send();
   if (res.status === 401 && o.auth !== false && getSession() && (await refresh())) res = await send();
   if (res.status === 401 && o.auth !== false && getSession()) { setSession(null); if (typeof window !== 'undefined') window.location.href = '/login'; }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'ERROR', data?.error?.message ?? `Request failed (${res.status})`);
+  if (!res.ok) {
+    // a gateway or proxy error page is not from our API (no JSON error): say it plainly instead of "Request failed (502)"
+    if (res.status >= 500 && !data?.error) throw new ApiError(res.status, 'UNAVAILABLE', 'The server is not available right now. Please try again in a few minutes.');
+    throw new ApiError(res.status, data?.error?.code ?? 'ERROR', data?.error?.message ?? `Request failed (${res.status})`);
+  }
   return data as T;
 }
 
