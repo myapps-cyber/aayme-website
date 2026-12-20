@@ -114,7 +114,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
   );
 }
 
-const BG = ['#7A1F2B', '#0B3D6B', '#1E5B3A'];
+const BG = ['#6b0f0d', '#0A0D17', '#1E5B3A'];
 export function OfferBanners({ offers }: { offers: any[] }) {
   if (!offers.length) return null;
   return (

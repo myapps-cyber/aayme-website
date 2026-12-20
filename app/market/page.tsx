@@ -11,7 +11,7 @@ import { placeQuery, usePlace } from '@/lib/place';
 const ICONS: [RegExp, string][] = [[/mobile|phone|tech|electr/i, '📱'], [/grocer|food|kirana|daily/i, '🧺'], [/home|clean|house/i, '🏠'], [/snack|fast|bakery|sweet/i, '🍔'], [/cloth|garment|fashion/i, '👕'], [/medic|pharma|health/i, '💊'], [/wood|ply|hardware|tool/i, '🔨'], [/beauty|cosmetic|personal/i, '✨'], [/beverage|drink|tea|coffee/i, '🥤'], [/dairy|milk/i, '🥛'], [/station/i, '✏️']];
 const icon = (n: string) => ICONS.find(([r]) => r.test(n))?.[1] ?? '🏷️';
 const TINT = ['#FFF1E0', '#E6F4EA', '#E7F0FD', '#FDECEF', '#F1E8FD'];
-const BG = ['linear-gradient(120deg,#7A1F2B,#b3303f)', 'linear-gradient(120deg,#0B3D6B,#1670b8)', 'linear-gradient(120deg,#1E5B3A,#2c8a57)'];
+const BG = ['linear-gradient(120deg,#6b0f0d,#e3120f)', 'linear-gradient(120deg,#0A0D17,#6b0f0d)', 'linear-gradient(120deg,#1E5B3A,#2c8a57)'];
 
 const TRUST: [string, string, string][] = [['🏪', 'Local stores', 'Shop from local stores near you'], ['💵', 'Pay your way', 'Cash on delivery, or UPI where the store takes it'], ['🚚', 'Track your order', 'From placed to delivered, in your account'], ['🔁', 'Store offers', 'Deals and notices from your own stores']];
 
