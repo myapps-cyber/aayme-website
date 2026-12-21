@@ -7,6 +7,7 @@ import { Header } from '@/components/Header';
 import Link from 'next/link';
 import { SiteFooter } from '@/components/SiteFooter';
 import { AStepper, Img, maxQty, Price, Product } from '@/components/ShopBits';
+import { shopProductPath } from '@/lib/slug';
 
 type Cart = Record<number, number>;
 
@@ -45,7 +46,7 @@ export default function Shop() {
 
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 3000); };
   // a product opens on its own page (own address, back button, shareable); the cart reads it from the saved copy
-  const openProduct = (p: Product) => { known.current[p.id] = p; router.push(`/shop/product?id=${p.id}${storeId && mode === 'retailer' ? `&store=${storeId}` : ''}`); };
+  const openProduct = (p: Product) => { known.current[p.id] = p; if (storeId && mode === 'retailer') localStorage.setItem('aayme.store', String(storeId)); router.push(shopProductPath(p)); };
 
   // a signed-in customer has their own home; everyone else who is not a retailer sees the public shop window
   useEffect(() => { const s = getSession(); if (s?.role === 'customer') { router.replace('/market'); return; } setRole(s?.role ?? null); setMode(s?.role === 'retailer' ? 'retailer' : 'public'); }, [router]);

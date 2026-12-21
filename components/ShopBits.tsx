@@ -47,9 +47,9 @@ export function ProductBody({ p, qty, onQty, onBuy }: { p: Product; qty: number;
   return (
     <div className="pdpage">
         <div className="dgrid">
-          <div>
-            <Img p={p} src={imgs[i]?.url} />
+          <div className="gal">
             {imgs.length > 1 && <div className="dthumbs">{imgs.map((im, n) => <button key={im.id} className={n === i ? 'on' : ''} onMouseEnter={() => setI(n)} onClick={() => setI(n)} aria-label={`Photo ${n + 1}`}><img src={mediaUrl(im.url)!} alt="" /></button>)}</div>}
+            <div className="main"><Img p={p} src={imgs[i]?.url} /></div>
           </div>
           <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
             <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.3, fontWeight: 500 }}>{p.display_name}</h1>
@@ -62,6 +62,7 @@ export function ProductBody({ p, qty, onQty, onBuy }: { p: Product; qty: number;
             {hasMrp && <div className="amrp">M.R.P.: <s>{inr(p.mrp)}</s></div>}
             <div className="amrp">Inclusive of all taxes (GST {p.gst_rate_bps / 100}%) · per {p.unit} · Minimum order {p.min_order_qty}</div>
             {p.price_note && <div className="small" style={{ color: 'var(--green)' }}>{p.price_note}</div>}
+            {p.distributor_name && <div className="small">Sold by <b>{p.distributor_name}</b>{p.distributor_city ? `, ${p.distributor_city}` : ''}</div>}
             {p.tiers?.length > 0 && (
               <div className="box" style={{ padding: 12 }}>
                 <b>Buy more, pay less</b>
@@ -82,5 +83,24 @@ export function ProductBody({ p, qty, onQty, onBuy }: { p: Product; qty: number;
           </div>
         </div>
     </div>
+  );
+}
+
+/** A scrolling row of other products ("More from this seller"): photo, name and price, each a link. */
+export function Rail({ title, items }: { title: string; items: { key: string | number; href: string; name: string; price: string | number; mrp?: string | number | null; image?: string | null }[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="railbox" aria-label={title}>
+      <h2 style={{ margin: '0 0 10px', fontSize: 20 }}>{title}</h2>
+      <div className="rail">
+        {items.map((it) => (
+          <a key={it.key} href={it.href} className="railcard">
+            <div className="img">{it.image ? <img src={mediaUrl(it.image)!} alt={it.name} loading="lazy" /> : <span aria-hidden="true" style={{ fontSize: 30 }}>📦</span>}</div>
+            <div className="pname">{it.name}</div>
+            <div><b>{inr(it.price)}</b> {Number(it.mrp) > Number(it.price) && <s className="muted small">{inr(it.mrp!)}</s>}</div>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }

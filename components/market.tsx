@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { itemPath } from '@/lib/slug';
 import { useEffect, useState } from 'react';
 import { api, getSession, inr, mediaUrl } from '@/lib/api';
 import { useGet } from '@/lib/hooks';
@@ -30,9 +31,9 @@ export function ProductCard({ p, store }: { p: any; store?: { id: number; name: 
   return (
     <div className="card">
       {p.discount_pct > 0 && <span className="ribbon">{p.discount_pct}% OFF</span>}
-      <Link href={`/market/product?store=${at.id}&id=${p.id}`}><Picture src={p.image_url} alt={p.name} /></Link>
+      <Link href={itemPath(at.id, p)}><Picture src={p.image_url} alt={p.name} /></Link>
       {p.brand && <div className="muted small">{p.brand}</div>}
-      <Link href={`/market/product?store=${at.id}&id=${p.id}`} className="pname">{p.name}</Link>
+      <Link href={itemPath(at.id, p)} className="pname">{p.name}</Link>
       <div><span className="price">{inr(p.price)}</span> {Number(p.mrp) > Number(p.price) && <span className="mrp">{inr(p.mrp)}</span>}</div>
       <div className="muted small">per {p.unit}{p.store_name ? ` · ${p.store_name}` : ''}</div>
       {p.in_stock && p.kind !== 'service' && p.stock_qty <= 5 && <div className="low">Only {p.stock_qty} left</div>}
