@@ -29,7 +29,7 @@ export default function Register() {
     e.preventDefault(); setError(''); setBusy(true);
     try {
       const r = await api<any>('/customer/register', { auth: false, body: {
-        name: f.name?.trim(), phone: f.phone, password: f.password, ...(f.email?.trim() ? { email: f.email.trim() } : {}),
+        name: f.name?.trim(), phone: f.phone, password: f.password, email: f.email?.trim(),
         ...(f.address?.trim() ? { address: f.address.trim() } : {}), ...(f.pincode ? { pincode: f.pincode } : {}), ...(pos ?? {}), ...(store ? { store_code: store } : {}),
       } });
       openSession({ id: r.id, role: 'customer', access_token: r.access_token, refresh_token: r.refresh_token });
@@ -47,7 +47,7 @@ export default function Register() {
           <div><label className="f" htmlFor="n">Your name</label><input id="n" className="input" autoComplete="name" value={f.name ?? ''} onChange={set('name')} required minLength={2} /></div>
           <div><label className="f" htmlFor="p">Mobile number</label><input id="p" className="input" inputMode="numeric" autoComplete="tel-national" maxLength={10} pattern="\d{10}" title="10-digit mobile number" value={f.phone ?? ''} onChange={digits('phone')} required /></div>
           <div><label className="f" htmlFor="pw">Password (8 or more characters)</label><input id="pw" className="input" type="password" autoComplete="new-password" minLength={8} value={f.password ?? ''} onChange={set('password')} required /></div>
-          <div><label className="f" htmlFor="e">Email (optional)</label><input id="e" className="input" type="email" autoComplete="email" value={f.email ?? ''} onChange={set('email')} /></div>
+          <div><label className="f" htmlFor="e">Email</label><input id="e" className="input" type="email" autoComplete="email" value={f.email ?? ''} onChange={set('email')} required /><div className="muted small" style={{ marginTop: 4 }}>We email you a code if you forget your password or sign in with a code.</div></div>
           <div><label className="f" htmlFor="a">Address</label><textarea id="a" className="input" rows={2} maxLength={255} value={f.address ?? ''} onChange={set('address')} /></div>
           <div><label className="f" htmlFor="pin">Pincode</label><input id="pin" className="input" inputMode="numeric" maxLength={6} value={f.pincode ?? ''} onChange={digits('pincode')} /></div>
           <button type="button" className="btn ghost" onClick={async () => setPos(await askPlace())}>{pos ? '📍 Location added' : 'Use my current location'}</button>
