@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Market from './market/page';
-import { CONTACT_EMAIL, CONTACT_PHONE, SAME_AS, SITE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SAME_AS, SITE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 export const metadata: Metadata = { alternates: { canonical: '/', types: { 'text/markdown': '/index.md' } } };
 
@@ -12,6 +12,7 @@ const graph = {
       description: SITE_DESCRIPTION, areaServed: { '@type': 'Country', name: 'India' },
       ...(CONTACT_EMAIL && { email: CONTACT_EMAIL }), ...(CONTACT_PHONE && { telephone: CONTACT_PHONE }),
       ...((CONTACT_EMAIL || CONTACT_PHONE) && { contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', ...(CONTACT_EMAIL && { email: CONTACT_EMAIL }), ...(CONTACT_PHONE && { telephone: CONTACT_PHONE }), availableLanguage: ['en', 'hi'] } }),
+      ...(ADDRESS && { address: ADDRESS }),
       ...(SAME_AS.length && { sameAs: SAME_AS }),
     },
     {
