@@ -1,0 +1,25 @@
+# AAYME
+
+> AAYME is a marketplace for local commerce in India. Customers order groceries and daily needs from stores near them. Retailers run an online store and order wholesale from their distributors, with live prices, offers, khata (credit) and delivery tracking. Distributors manage catalogues, collections and field teams.
+
+AAYME is available as a website and as an Android app. Browsing stores and products does not need an account; ordering and business tools need a free sign-in. Prices are set by each store or distributor and are shown on the product pages next to the store that sells it.
+
+## Key pages
+
+- [Home: stores and products near you](https://aayme.com/): search and browse local stores
+- [Wholesale catalogue for retailers](https://aayme.com/business): what AAYME offers retailers and distributors
+- [About AAYME](https://aayme.com/about): who we are and how the platform works
+- [Contact](https://aayme.com/contact): support and business enquiries
+- [Terms of use](https://aayme.com/terms)
+- [Privacy policy](https://aayme.com/privacy)
+- [Create an account](https://aayme.com/register)
+
+## Roles
+
+- Customers: find nearby stores, order, pay cash on delivery or UPI where the store accepts it, track orders.
+- Retailers: online store, billing and POS, day book, khata, stock, reports, offers; order wholesale from distributors.
+- Distributors: product catalogue, pricing and offers, collections and payments, returns, field and beat plans.
+
+## Optional
+
+- [Sitemap](https://aayme.com/sitemap.xml)

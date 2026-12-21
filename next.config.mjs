@@ -9,19 +9,24 @@ export default {
   poweredByHeader: false,
   images: { unoptimized: true },
   async rewrites() {
-    return process.env.API_PROXY_TARGET ? [{ source: '/api/v1/:path*', destination: `${target}/api/v1/:path*` }] : [];
+    const proxy = process.env.API_PROXY_TARGET ? [{ source: '/api/v1/:path*', destination: `${target}/api/v1/:path*` }] : [];
+    // an agent that asks for Markdown (Accept: text/markdown) gets the short text version of the home page instead of the HTML app
+    return { beforeFiles: [{ source: '/', has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }], destination: '/index.md' }], afterFiles: proxy, fallback: [] };
   },
   // one privacy policy and one account-deletion page, kept by the API (the Play Store listing uses the same ones)
   async redirects() {
     return ['privacy', 'account-deletion'].map((p) => ({ source: `/${p}`, destination: `${api}/${p}`, permanent: false }));
   },
   async headers() {
-    return [{ source: '/:path*', headers: [
+    return [
+      { source: '/', headers: [{ key: 'Link', value: '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"' }, { key: 'Vary', value: 'Accept' }] },
+      { source: '/:path*', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
       { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
-    ] }];
+    ] }
+    ];
   },
 };

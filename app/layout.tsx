@@ -1,9 +1,10 @@
 import './globals.css';
+import { WebMcp } from '@/components/WebMcp';
 import type { Metadata, Viewport } from 'next';
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3200';
+import { SITE as site, SITE_DESCRIPTION } from '@/lib/site';
 const title = 'AAYME · Order from your local stores and distributors';
-const description = 'Customers order from nearby stores. Retailers run an online store and order wholesale from their distributors, with live prices, offers and delivery tracking.';
+const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0a0d17' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>{children}<WebMcp /></body></html>;
 }
