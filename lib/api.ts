@@ -46,6 +46,15 @@ export async function api<T = any>(path: string, o: { method?: string; body?: un
   return data as T;
 }
 
+/** Fetches a file that needs the sign-in (a document download) and hands back its bytes. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const get = () => fetch(`${API}${path}`, { headers: getSession() ? { Authorization: `Bearer ${getSession()!.access_token}` } : {} }).catch(() => { throw new ApiError(0, 'NETWORK', 'No connection to the server. Check your internet and try again.'); });
+  let res = await get();
+  if (res.status === 401 && getSession() && (await refresh())) res = await get();
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new ApiError(res.status, d?.error?.code ?? 'ERROR', d?.error?.message ?? `Request failed (${res.status})`); }
+  return res.blob();
+}
+
 export const ROLE_HOME: Record<string, string> = { customer: '/market', retailer: '/shop', distributor: '/dist', employee: '/dist', admin: '/admin' };
 const NO_WEB = 'This account type is not available on the website yet. Please use the AAYME app.';
 /** Keeps the session of a sign-in answer and returns the role. Roles without a web area are refused. */

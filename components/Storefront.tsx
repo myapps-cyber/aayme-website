@@ -105,6 +105,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
                   <Link href="/market/orders">My orders</Link>
                   <Link href="/market/notifications">Offers for you</Link>
                   <Link href="/market/account">Account</Link>
+                  <Link href="/files">My files</Link>
                   <button onClick={logout}>Sign out</button>
                 </div>
               </details>
