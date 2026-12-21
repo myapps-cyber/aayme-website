@@ -1,6 +1,7 @@
 'use client';
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { setCartQty } from '@/lib/cart';
 import { Shell, STATUS } from '@/components/Shell';
 import { Empty, Failed, Loading, when } from '@/components/market';
 import { api, inr } from '@/lib/api';
@@ -9,6 +10,7 @@ import { useGet } from '@/lib/hooks';
 const STEPS = ['placed', 'accepted', 'out_for_delivery', 'delivered'];
 
 function Order({ id }: { id: string }) {
+  const router = useRouter();
   const q = useGet<any>(`/customer/orders/${id}`);
   const [busy, setBusy] = useState(false);
   if (q.error) return <div className="page"><Failed error={q.error} retry={q.reload} /></div>;
@@ -34,6 +36,7 @@ function Order({ id }: { id: string }) {
         <div className="muted small">{o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · {o.payment_status === 'paid' ? 'Paid' : 'Payment pending'}</div>
       </div>
       <div className="acts">
+        {['delivered', 'cancelled', 'rejected'].includes(o.status) && !!o.retailer_id && <button className="btn" onClick={() => { for (const i of o.items) setCartQty({ id: o.retailer_id, name: o.store_name }, { id: i.product_id, name: i.name, price: i.unit_price, unit: i.unit, stock_qty: 99 }, i.qty); router.push('/market/basket'); }}>↻ Order again</button>}
         {o.store_phone && <a className="btn ghost" href={`tel:${o.store_phone}`}>Call the store</a>}
         {o.status === 'placed' && <button className="btn danger" disabled={busy} onClick={cancel}>Cancel order</button>}
       </div>

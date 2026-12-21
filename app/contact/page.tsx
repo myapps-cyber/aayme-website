@@ -17,7 +17,7 @@ export default function Contact() {
           <h2>Help with an order</h2>
           <div>Call the store from the order page. The store handles delivery, returns and refunds for what it sells.</div>
           <h2>Retailers and distributors</h2>
-          <div>Open the AAYME app and go to Account → Support to raise a ticket. To get a new business account, ask your distributor{SUPPORT_EMAIL || SUPPORT_PHONE ? ' or write to us' : ''}.</div>
+          <div>Sign in and open <a href="/support"><u>Help and support</u></a> (or the AAYME app: Account → Support) to raise a ticket. To get a new business account, ask your distributor{SUPPORT_EMAIL || SUPPORT_PHONE ? ' or write to us' : ''}.</div>
         </div>
       </main>
       <SiteFooter />

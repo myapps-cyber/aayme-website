@@ -48,6 +48,13 @@ function Detail() {
               <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 18 }}><span>Total</span><span>{inr(o.total)}</span></div>
             </div>
           </div>
+          {getSession()?.role === 'retailer' && !!o.distributor_id && (
+            <div className="acts"><button className="btn sm" onClick={() => {
+              // put the same items back in the cart for this distributor, then open the shop with the cart showing (current prices and stock are applied there)
+              const cart: Record<number, number> = {}; for (const i of o.items) cart[i.product_id] = i.qty;
+              localStorage.setItem(`aayme.cart.${o.distributor_id}`, JSON.stringify(cart)); localStorage.setItem('aayme.store', String(o.distributor_id));
+              router.push('/shop?cart=1');
+            }}>↻ Order these items again</button></div>)}
           {o.status === 'delivered' && <div className="acts"><Link className="btn ghost sm" href={`/returns/new?order_id=${o.id}`}>Return items from this order</Link><Link className="btn ghost sm" href="/returns">My returns</Link></div>}
         </div>
       )}
