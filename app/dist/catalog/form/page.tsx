@@ -2,7 +2,8 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { api, mediaUrl } from '@/lib/api';
+import { shrink } from '@/lib/image';
 import { exclusive, inclusive } from '@/lib/pricing';
 import { Shell, useFlash } from '@/components/Shell';
 
@@ -14,7 +15,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function Form() {
-  const id = useSearchParams().get('id');
+  const params = useSearchParams();
+  const id = params.get('id');
   const router = useRouter();
   const [f, setF] = useState<Record<string, string>>({ unit: 'pcs', min_order_qty: '1', low_stock_threshold: '10', stock_qty: '0' });
   const [gst, setGst] = useState(0);
@@ -101,11 +103,17 @@ function Form() {
     try {
       const r = await api(id ? `/catalog/${id}` : '/catalog', { method: id ? 'PATCH' : 'POST', body });
       if (r?.review_status === 'pending') alert('Saved. It is waiting for company approval before retailers see it.');
+      if (!id && r?.id) { router.push(`/dist/catalog/form?id=${r.id}&photos=1`); return; }   // a new product: straight on to its photos
       router.push('/dist/catalog');
     } catch (err: any) {
       flash(err.message, true);
       const d = err?.details; if (d && typeof d === 'object') setErrors(d);
     } finally { setBusy(false); }
+  }
+  async function photo(run: () => Promise<any>) {
+    setBusy(true);
+    try { await run(); const r = await api(`/catalog/${id}`); setProduct(r.product ?? r); }
+    catch (e: any) { flash(e.message, true); } finally { setBusy(false); }
   }
   async function adjustStock() {
     try { await api(`/catalog/${id}/stock`, { body: { delta: Number(delta), note: 'Adjusted on website' } }); setDelta(''); flash('Stock updated'); const r = await api(`/catalog/${id}`); setProduct(r.product ?? r); }
@@ -122,6 +130,7 @@ function Form() {
     <>
       <p style={{ margin: '16px 0 0' }}><Link href="/dist/catalog" className="muted">← Products</Link></p>
       <h2 style={{ margin: '8px 0 12px' }}>{id ? 'Edit product' : 'Add product'}</h2>
+      {!id && <div className="muted small" style={{ marginBottom: 8 }}>After you save, you can add the product photos.</div>}
       {flashNode}
       <form onSubmit={save} className="box" style={{ display: 'grid', gap: 14 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -187,6 +196,24 @@ function Form() {
         <div><button className="btn" disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Add product'}</button></div>
       </form>
 
+      {id && product && (
+        <div className="box" style={{ display: 'grid', gap: 10, marginTop: 16 }}>
+          <b>Product photos (up to 5, the first is the cover)</b>
+          {params.get('photos') && !(product.images?.length) && <div className="muted small">Product saved. Add its photos here.</div>}
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {(product.images ?? []).map((im: any, i: number) => (
+              <div key={im.id} style={{ display: 'grid', gap: 4, justifyItems: 'center' }}>
+                <img src={mediaUrl(im.url)!} alt={`Photo ${i + 1}`} style={{ width: 96, height: 96, objectFit: 'contain', border: '1px solid var(--border)', borderRadius: 8 }} />
+                {i > 0 && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => photo(() => api(`/catalog/${id}/images/${im.id}/cover`, { method: 'POST', body: {} }))}>Make cover</button>}
+                <button type="button" className="btn ghost sm" disabled={busy} onClick={() => photo(() => api(`/catalog/${id}/images/${im.id}`, { method: 'DELETE' }))}>Remove</button>
+              </div>
+            ))}
+          </div>
+          {(product.images?.length ?? 0) < 5
+            ? <div><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Upload a product photo" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) photo(async () => api(`/catalog/${id}/images`, { file: await shrink(file) })); }} /><div className="muted small">JPEG, PNG or WebP. Large pictures are reduced automatically.</div></div>
+            : <div className="muted small">5 photos added. Remove one to add another.</div>}
+        </div>
+      )}
       {id && product && (
         <div className="box" style={{ display: 'grid', gap: 10, marginTop: 16 }}>
           <b>Stock · {product.stock_qty} on hand</b>
