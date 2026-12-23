@@ -26,8 +26,7 @@ export default {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
       { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-      // not a full script policy (the pages need inline scripts), but these stop framing, plugin content, a changed <base> and forms posting elsewhere
-      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+      // the Content-Security-Policy (with a per-request script nonce) is set in middleware.ts
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     ] }
     ];

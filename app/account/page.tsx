@@ -16,6 +16,7 @@ function Account() {
   const [flash, say] = useFlash();
   const [pw, setPw] = useState({ cur: '', next: '', again: '' });
   const [mail, setMail] = useState({ email: '', password: '' });
+  const [tf, setTf] = useState({ password: '', code: '', sent: false });
   const [del, setDel] = useState({ open: false, password: '' });
   const [busy, setBusy] = useState('');
   const s = getSession();
@@ -26,6 +27,10 @@ function Account() {
   const changeEmail = (e: React.FormEvent) => { e.preventDefault();
     run('mail', async () => { await api('/me/email', { method: 'PUT', body: { email: mail.email, password: mail.password } }); setMail({ email: '', password: '' }); say('Email saved. We sent a code to confirm it.'); me.reload(); }); };
   const download = () => run('export', async () => { const blob = await apiBlob('/me/export'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aayme-data-export.json'; a.click(); });
+  const sendTfCode = (e: React.FormEvent) => { e.preventDefault();
+    run('tf', async () => { await api('/me/2fa/code', { body: { password: tf.password } }); setTf({ ...tf, sent: true }); say('We emailed you a 6-digit code.'); }); };
+  const setTwoFactor = (enabled: boolean) => (e: React.FormEvent) => { e.preventDefault();
+    run('tf', async () => { await api('/me/2fa', { method: 'PUT', body: { enabled, password: tf.password, code: tf.code.trim() } }); setTf({ password: '', code: '', sent: false }); say(enabled ? 'Sign-in codes are on.' : 'Sign-in codes are off.'); me.reload(); }); };
   const signOutOthers = () => run('others', async () => { const r = await api('/me/sessions/revoke-others', { body: { refresh_token: s?.refresh_token } }); say(`${r.revoked} other sign-in(s) signed out`); sessions.reload(); });
   const revoke = (id: string) => run('s' + id, async () => { await api(`/me/sessions/${id}`, { method: 'DELETE' }); say('Signed out'); sessions.reload(); });
   const deleteAccount = (e: React.FormEvent) => { e.preventDefault(); if (!window.confirm('Delete your account? Your personal details are removed and this cannot be undone.')) return;
@@ -50,6 +55,25 @@ function Account() {
         <input className="input" type="email" placeholder="you@example.com" autoComplete="email" value={mail.email} onChange={(e) => setMail({ ...mail, email: e.target.value })} required aria-label="New email" />
         <input className="input" type="password" placeholder="Your password" autoComplete="current-password" value={mail.password} onChange={(e) => setMail({ ...mail, password: e.target.value })} required aria-label="Your password" />
         <button className="btn" disabled={busy === 'mail'} style={{ justifySelf: 'start' }}>{busy === 'mail' ? 'Saving…' : 'Save email'}</button>
+      </form>
+
+      <form className="box" onSubmit={u.email_2fa ? setTwoFactor(false) : tf.sent ? setTwoFactor(true) : sendTfCode} style={{ display: 'grid', gap: 10 }}>
+        <b>Sign-in code by email {u.email_2fa ? <span className="tag ok">On</span> : <span className="tag">Off</span>}</b>
+        {u.email_2fa_locked
+          ? <span className="muted small">This is always on for company accounts: after your password we email a 6-digit code.</span>
+          : <>
+            <span className="muted small">{u.email_2fa ? 'After your password we email a 6-digit code, so a stolen password alone cannot open your account.' : 'Add a second step: after your password we email a 6-digit code. Recommended for distributors and retailers.'}</span>
+            {!u.email_verified && !u.email_2fa
+              ? <span className="muted small"><b>Confirm your email first.</b> The codes are sent there.</span>
+              : <>
+                <input className="input" type="password" placeholder="Your password" autoComplete="current-password" value={tf.password} onChange={(e) => setTf({ ...tf, password: e.target.value })} required aria-label="Your password" />
+                {(tf.sent || u.email_2fa) && <input className="input" inputMode="numeric" maxLength={6} placeholder="6-digit code from your email" autoComplete="one-time-code" value={tf.code} onChange={(e) => setTf({ ...tf, code: e.target.value.replace(/\D/g, '') })} required aria-label="Emailed code" />}
+                <div className="acts">
+                  {u.email_2fa && !tf.sent && <button type="button" className="btn ghost" disabled={busy === 'tf' || !tf.password} onClick={sendTfCode as any}>Email me a code to turn it off</button>}
+                  {(tf.sent || !u.email_2fa) && <button className="btn" disabled={busy === 'tf'}>{busy === 'tf' ? 'Please wait…' : u.email_2fa ? 'Turn off' : tf.sent ? 'Turn on' : 'Email me a code'}</button>}
+                </div>
+              </>}
+          </>}
       </form>
 
       <form className="box" onSubmit={changePassword} style={{ display: 'grid', gap: 10 }}>
