@@ -20,6 +20,10 @@ export default {
   async headers() {
     return [
       { source: '/', headers: [{ key: 'Link', value: '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"' }, { key: 'Vary', value: 'Accept' }] },
+      // pictures and icons in /public keep their names when they change, so: a day in the browser, a week more while it refreshes quietly
+      { source: '/:file(.*\\.(?:png|jpg|jpeg|webp|svg|ico))', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      // text files for search engines and AI agents: an hour
+      { source: '/:file(llms\\.txt|index\\.md|robots\\.txt|sitemap\\.xml)', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }] },
       { source: '/:path*', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },

@@ -1,22 +1,43 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, ApiError, Query } from './api';
+import { api, ApiError, getSession, Query } from './api';
+import { cacheKey, dedupe, onCacheCleared, readCache, writeCache } from './cache';
 
-/** Loads a GET path, again whenever the path or query changes. A null path loads nothing. `reload()` refreshes without blanking. */
+/**
+ * Loads a GET path, again whenever the path or query changes. A null path loads nothing. `reload()` refreshes without blanking.
+ * Data already loaded for the same person and the same request is shown at once and refreshed in the background when it is older than
+ * a few seconds (see lib/cache.ts); it is also refreshed when the tab is opened again and after any change made through api().
+ */
 export function useGet<T = any>(path: string | null, query?: Query) {
-  const [data, setData] = useState<T | null>(null);
+  const user = getSession()?.id ?? null;
+  const key = path ? cacheKey(user, path, query) : '';
+  const [data, setData] = useState<T | null>(() => (key ? readCache<T>(key)?.data ?? null : null));
   const [error, setError] = useState<ApiError | null>(null);
   const [tick, setTick] = useState(0);
-  const key = path ? `${path}|${JSON.stringify(query ?? {})}` : '';
-  const last = useRef('');
+  const forced = useRef(false);
+  const shown = useRef('');
+
   useEffect(() => {
     if (!path) return;
     let off = false;
-    if (last.current !== key) { setData(null); setError(null); last.current = key; }   // other data: never show the old one as this one
-    api<T>(path, { query }).then((d) => { if (!off) { setData(d); setError(null); } }).catch((e) => { if (!off) setError(e); });
+    const hit = readCache<T>(key);
+    if (shown.current !== key) { setData(hit ? hit.data : null); setError(null); shown.current = key; }   // other data: never show the old one as this one
+    if (hit?.fresh && !forced.current) return;
+    forced.current = false;
+    dedupe(key, () => api<T>(path, { query })).then((d) => { writeCache(key, d); if (!off) { setData(d as T); setError(null); } }).catch((e) => { if (!off) setError(e); });
     return () => { off = true; };
   }, [key, tick]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const reload = useCallback(() => setTick((n) => n + 1), []);
+
+  // after a change (or a sign-in/out) look again; when the tab comes back, refresh anything older than the fresh period
+  useEffect(() => {
+    const again = () => setTick((n) => n + 1);
+    const seen = () => { if (document.visibilityState === 'visible' && key && !readCache(key)?.fresh) again(); };
+    document.addEventListener('visibilitychange', seen);
+    const off = onCacheCleared(again);
+    return () => { document.removeEventListener('visibilitychange', seen); off(); };
+  }, [key]);
+
+  const reload = useCallback(() => { forced.current = true; setTick((n) => n + 1); }, []);
   return { data, error, reload };
 }
 
