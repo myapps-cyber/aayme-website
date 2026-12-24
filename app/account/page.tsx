@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Shell, useFlash } from '@/components/Shell';
 import { Failed, Loading } from '@/components/market';
 import { api, apiBlob, getSession, logout } from '@/lib/api';
@@ -53,7 +54,7 @@ function Account() {
         <b>{u.email ? 'Change email' : 'Add your email'}</b>
         <span className="muted small">Codes for “sign in with a code” and “forgot password” are sent here.</span>
         <input className="input" type="email" placeholder="you@example.com" autoComplete="email" value={mail.email} onChange={(e) => setMail({ ...mail, email: e.target.value })} required aria-label="New email" />
-        <input className="input" type="password" placeholder="Your password" autoComplete="current-password" value={mail.password} onChange={(e) => setMail({ ...mail, password: e.target.value })} required aria-label="Your password" />
+        <PasswordInput className="input" placeholder="Your password" autoComplete="current-password" value={mail.password} onChange={(e) => setMail({ ...mail, password: e.target.value })} required aria-label="Your password" />
         <button className="btn" disabled={busy === 'mail'} style={{ justifySelf: 'start' }}>{busy === 'mail' ? 'Saving…' : 'Save email'}</button>
       </form>
 
@@ -66,7 +67,7 @@ function Account() {
             {!u.email_verified && !u.email_2fa
               ? <span className="muted small"><b>Confirm your email first.</b> The codes are sent there.</span>
               : <>
-                <input className="input" type="password" placeholder="Your password" autoComplete="current-password" value={tf.password} onChange={(e) => setTf({ ...tf, password: e.target.value })} required aria-label="Your password" />
+                <PasswordInput className="input" placeholder="Your password" autoComplete="current-password" value={tf.password} onChange={(e) => setTf({ ...tf, password: e.target.value })} required aria-label="Your password" />
                 {(tf.sent || u.email_2fa) && <input className="input" inputMode="numeric" maxLength={6} placeholder="6-digit code from your email" autoComplete="one-time-code" value={tf.code} onChange={(e) => setTf({ ...tf, code: e.target.value.replace(/\D/g, '') })} required aria-label="Emailed code" />}
                 <div className="acts">
                   {u.email_2fa && !tf.sent && <button type="button" className="btn ghost" disabled={busy === 'tf' || !tf.password} onClick={sendTfCode as any}>Email me a code to turn it off</button>}
@@ -78,9 +79,9 @@ function Account() {
 
       <form className="box" onSubmit={changePassword} style={{ display: 'grid', gap: 10 }}>
         <b>Change password</b>
-        <input className="input" type="password" placeholder="Current password" autoComplete="current-password" value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} required aria-label="Current password" />
-        <input className="input" type="password" placeholder="New password (8 or more characters)" autoComplete="new-password" minLength={8} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required aria-label="New password" />
-        <input className="input" type="password" placeholder="New password again" autoComplete="new-password" minLength={8} value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} required aria-label="New password again" />
+        <PasswordInput className="input" placeholder="Current password" autoComplete="current-password" value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} required aria-label="Current password" />
+        <PasswordInput className="input" placeholder="New password (8 or more characters)" autoComplete="new-password" minLength={8} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required aria-label="New password" />
+        <PasswordInput className="input" placeholder="New password again" autoComplete="new-password" minLength={8} value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} required aria-label="New password again" />
         <button className="btn" disabled={busy === 'pw'} style={{ justifySelf: 'start' }}>{busy === 'pw' ? 'Saving…' : 'Change password'}</button>
         <span className="muted small">Other devices are signed out when you change it.</span>
       </form>
@@ -118,7 +119,7 @@ function Account() {
           <span className="muted small">Your name, contact details and password are removed. Orders and bills are kept for the other party’s records. You cannot delete while money is owed or an order is open.</span>
           {!del.open ? <button className="btn ghost sm" style={{ justifySelf: 'start', color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={() => setDel({ ...del, open: true })}>Delete my account…</button> : (
             <form onSubmit={deleteAccount} style={{ display: 'grid', gap: 8 }}>
-              <input className="input" type="password" placeholder="Your password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} required aria-label="Your password" />
+              <PasswordInput className="input" placeholder="Your password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} required aria-label="Your password" />
               <span style={{ display: 'flex', gap: 8 }}><button className="btn" style={{ background: 'var(--danger)' }} disabled={busy === 'del'}>Delete for good</button><button type="button" className="btn ghost" onClick={() => setDel({ open: false, password: '' })}>Cancel</button></span>
             </form>)}
         </section>)}

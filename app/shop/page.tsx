@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ShowMore } from '@/components/ShowMore';
 import { useRouter } from 'next/navigation';
 import { asShopProduct, lineTotal } from '@/lib/pricing';
 import { api, ApiError, getSession, inr, mediaUrl, newKey, unitFor } from '@/lib/api';
@@ -36,6 +37,8 @@ export default function Shop() {
   const [sort, setSort] = useState('featured');
   const [showFilters, setShowFilters] = useState(false);
   const [error, setError] = useState('');
+  const [limit, setLimit] = useState(100);
+  const [listTotal, setListTotal] = useState<number | undefined>(undefined);   // all products this distributor has for this shop
   const [hiddenByCategory, setHiddenByCategory] = useState(0);   // products of this distributor closed to this shop because of its categories
   const [toast, setToast] = useState('');
   // signed out (or not a retailer): the page is a public shop window with list prices; ordering asks for a sign-in
@@ -86,6 +89,7 @@ export default function Shop() {
     if (u.searchParams.get('cart') === '1') { setCartOpen(true); u.searchParams.delete('cart'); window.history.replaceState(null, '', u.pathname + u.search); }
   }, [storeId, mode]);
 
+  useEffect(() => { setLimit(100); }, [q, category, storeId]);   // another search or distributor starts from the top
   const load = useCallback(async () => {
     if (mode === 'wait') return;
     if (mode === 'retailer' && !storeId) return;
@@ -93,16 +97,17 @@ export default function Shop() {
     try {
       const r = mode === 'public'
         ? await api('/public/products', { query: { q: q || undefined, category: category || undefined, limit: 120 }, auth: false })
-        : await api(`/retailer/stores/${storeId}/products`, { query: { q: q || undefined, category: category || undefined, limit: 100 } });
+        : await api(`/retailer/stores/${storeId}/products`, { query: { q: q || undefined, category: category || undefined, limit } });
       if (mode === 'public') setTotal_(r.total ?? null);
       setHiddenByCategory(mode === 'retailer' ? Number(r.hidden_by_category ?? 0) : 0);
+      setListTotal(mode === 'retailer' ? r.total : undefined);
       r.products.forEach((p: Product) => { known.current[p.id] = p; });
       setProducts(r.products.map(asShopProduct));
       if (!q && !category) setCategories(r.categories ?? []);
       // a scanned / typed exact barcode that matches one product opens its page
       if (q && r.products.length === 1 && r.products[0].barcode === q) openProduct(r.products[0]);
     } catch (e: any) { setError(mode === 'public' ? 'The product list is not available to visitors right now. Please sign in to see products.' : e.message); setProducts([]); }
-  }, [mode, storeId, q, category]);
+  }, [mode, storeId, q, category, limit]);
   useEffect(() => { load(); }, [load]);
 
   const setQty = (p: Product, n: number) => {
@@ -232,6 +237,7 @@ export default function Shop() {
             ) : (
               <div className="agrid">{visible.map((p) => <Card key={p.id} p={p} qty={cart[p.id] ?? 0} onOpen={() => openProduct(p)} onQty={(n) => setQty(p, n)} />)}</div>
             )}
+            {!isPublic && <ShowMore shown={products?.length ?? 0} total={listTotal} onMore={() => setLimit(limit + 100)} />}
           </section>
         </div>
       </main>

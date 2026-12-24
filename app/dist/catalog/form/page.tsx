@@ -32,6 +32,7 @@ function Form() {
   const [product, setProduct] = useState<any>(null);
   const [delta, setDelta] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<{ file: File; url: string }[]>([]);   // photos chosen before the product exists: sent as soon as it is saved
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [flashNode, flash] = useFlash();
   const set = (k: string) => (e: React.ChangeEvent<any>) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -103,7 +104,13 @@ function Form() {
     try {
       const r = await api(id ? `/catalog/${id}` : '/catalog', { method: id ? 'PATCH' : 'POST', body });
       if (r?.review_status === 'pending') alert('Saved. It is waiting for company approval before retailers see it.');
-      if (!id && r?.id) { router.push(`/dist/catalog/form?id=${r.id}&photos=1`); return; }   // a new product: straight on to its photos
+      if (!id && r?.id) {
+        let failed = 0;
+        for (const x of pending) { try { await api(`/catalog/${r.id}/images`, { file: await shrink(x.file) }); } catch { failed++; } }
+        pending.forEach((x) => URL.revokeObjectURL(x.url));
+        if (pending.length && !failed) { router.push('/dist/catalog'); return; }
+        router.push(`/dist/catalog/form?id=${r.id}&photos=1`); return;   // no photos chosen, or some did not go: on to the product's photos
+      }
       router.push('/dist/catalog');
     } catch (err: any) {
       flash(err.message, true);
@@ -130,7 +137,7 @@ function Form() {
     <>
       <p style={{ margin: '16px 0 0' }}><Link href="/dist/catalog" className="muted">← Products</Link></p>
       <h2 style={{ margin: '8px 0 12px' }}>{id ? 'Edit product' : 'Add product'}</h2>
-      {!id && <div className="muted small" style={{ marginBottom: 8 }}>After you save, you can add the product photos.</div>}
+
       {flashNode}
       <form onSubmit={save} className="box" style={{ display: 'grid', gap: 14 }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -192,6 +199,21 @@ function Form() {
           ))}
           {tiers.length < 5 && <button type="button" className="btn ghost sm" onClick={() => setTiers([...tiers, { min_qty: '', price: '' }])}>Add a quantity price</button>}
         </div>
+        {!id && (
+          <div style={{ display: 'grid', gap: 8 }}>
+            <b>Product photos (up to 5, the first is the cover)</b>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              {pending.map((x, i) => (
+                <div key={x.url} style={{ display: 'grid', gap: 4, justifyItems: 'center' }}>
+                  <img src={x.url} alt={`Chosen photo ${i + 1}`} style={{ width: 96, height: 96, objectFit: 'contain', border: '1px solid var(--border)', borderRadius: 8 }} />
+                  <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { URL.revokeObjectURL(x.url); setPending((l) => l.filter((_, n) => n !== i)); }}>Remove</button>
+                </div>
+              ))}
+            </div>
+            {pending.length < 5 && <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} aria-label="Choose product photos" onChange={(e) => { const chosen = Array.from(e.target.files ?? []).slice(0, 5 - pending.length); e.target.value = ''; setPending((l) => [...l, ...chosen.map((file) => ({ file, url: URL.createObjectURL(file) }))]); }} />}
+            <div className="muted small">JPEG, PNG or WebP. They are uploaded when you press Add product.</div>
+          </div>
+        )}
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Visible to retailers</label>
         <div><button className="btn" disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Add product'}</button></div>
       </form>

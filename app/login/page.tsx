@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ApiError, getSession, login, ROLE_HOME, safeNext } from '@/lib/api';
@@ -49,7 +50,7 @@ export default function Landing() {
             <p className="muted" style={{ margin: '6px 0 0' }}>Use the phone number and password of your AAYME account. You are taken to the right area for your role.</p>
           </div>
           <div><label className="f" htmlFor="phone">Phone number</label><input id="phone" className="input" inputMode="numeric" autoComplete="username" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile number" required /></div>
-          <div><label className="f" htmlFor="pw">Password</label><input id="pw" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+          <div><label className="f" htmlFor="pw">Password</label><PasswordInput id="pw" className="input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
           {needCode && <div><label className="f" htmlFor="code">6-digit code</label><input id="code" className="input" inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required /></div>}
           {error && <div className="err" role="alert">{error}</div>}
           <button className="btn block" disabled={busy || !phone || !password}>{busy ? 'Signing in…' : 'Sign in'}</button>

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { ShowMore } from '@/components/ShowMore';
 import { useCallback, useEffect, useState } from 'react';
 import { api, getSession, inr, mediaUrl } from '@/lib/api';
 import { inclusive } from '@/lib/pricing';
@@ -12,14 +13,16 @@ export default function Catalog() {
   const [text, setText] = useState('');
   const [status, setStatus] = useState('all');
   const [data, setData] = useState<any>(null);
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [text, status]);   // a new search starts from the top
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [flashNode, flash] = useFlash();
 
   const load = useCallback(() => {
-    api('/catalog', { query: { q: text.trim() || undefined, status, limit: 100 } }).then(setData).catch((e) => { flash(e.message, true); setData({ products: [] }); });
-  }, [text, status]);  // eslint-disable-line react-hooks/exhaustive-deps
+    api('/catalog', { query: { q: text.trim() || undefined, status, limit } }).then(setData).catch((e) => { flash(e.message, true); setData({ products: [] }); });
+  }, [text, status, limit]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
   const toggle = (id: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -73,6 +76,7 @@ export default function Catalog() {
           ))}
         </div>
       )}
+      <ShowMore shown={data?.products?.length ?? 0} total={data?.total} onMore={() => setLimit(limit + 100)} />
     </Shell>
   );
 }

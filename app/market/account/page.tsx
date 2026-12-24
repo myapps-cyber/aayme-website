@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Shell, useFlash } from '@/components/Shell';
 import { Failed, Loading } from '@/components/market';
 import { api, setSession } from '@/lib/api';
@@ -39,7 +40,7 @@ function Account() {
       <details className="box">
         <summary>Delete my account</summary>
         <p className="muted small">Your name, phone, address and sign-in are removed. Past orders are kept without your details. It is not possible while an order is still open.</p>
-        <div className="acts"><input className="input" style={{ maxWidth: 260 }} type="password" placeholder="Your password" aria-label="Your password" value={password} onChange={(e) => setPassword(e.target.value)} /><button className="btn danger" disabled={!password} onClick={remove}>Delete account</button></div>
+        <div className="acts"><PasswordInput className="input" style={{ maxWidth: 260 }} placeholder="Your password" aria-label="Your password" value={password} onChange={(e) => setPassword(e.target.value)} /><button className="btn danger" disabled={!password} onClick={remove}>Delete account</button></div>
       </details>
     </div>
   );

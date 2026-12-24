@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Shell, useFlash } from '@/components/Shell';
 import { Empty, Failed, Loading } from '@/components/market';
 import { api, inr } from '@/lib/api';
@@ -71,7 +72,7 @@ function Customers() {
         <form style={{ display: 'grid', gap: 10, marginTop: 12 }} onSubmit={add}>
           <input className="input" required minLength={2} placeholder="Name" aria-label="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           <input className="input" required pattern="\d{10}" title="10-digit mobile number" maxLength={10} inputMode="numeric" placeholder="Mobile number" aria-label="Mobile number" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} />
-          <input className="input" type="password" minLength={8} autoComplete="new-password" placeholder="App password (optional)" aria-label="App password (optional)" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <PasswordInput className="input" minLength={8} autoComplete="new-password" placeholder="App password (optional)" aria-label="App password (optional)" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           <button className="btn">Add</button>
         </form>
       </details>

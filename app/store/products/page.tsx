@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ShowMore } from '@/components/ShowMore';
 import { Shell, useFlash } from '@/components/Shell';
 import { Empty, Failed, Loading, Picture } from '@/components/market';
 import { api, inr, mediaUrl } from '@/lib/api';
@@ -21,6 +22,7 @@ function Form({ product, categories, onDone, onCancel }: { product: any | null; 
   const [kind, setKind] = useState<string>(product?.kind ?? 'product');
   const [active, setActive] = useState<boolean>(product?.is_active ?? true);
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<{ file: File; url: string }[]>([]);   // photos chosen before the product exists: sent as soon as it is saved
   const [flash, say] = useFlash();
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   const opt = (v: string) => (v.trim() ? v.trim() : null);
@@ -33,7 +35,14 @@ function Form({ product, categories, onDone, onCancel }: { product: any | null; 
     };
     try {
       const saved = await api<any>(p ? `/store/products/${p.id}` : '/store/products', { method: p ? 'PUT' : 'POST', body });
-      if (p) onDone(); else { setP(saved); say('Product added. You can add photos now.'); }
+      if (p) { onDone(); return; }
+      let failed = 0;
+      for (const x of pending) { try { await api(`/store/products/${saved.id}/images`, { file: await shrink(x.file) }); } catch { failed++; } }
+      if (pending.length && !failed) { pending.forEach((x) => URL.revokeObjectURL(x.url)); onDone(); return; }
+      // no photos were chosen, or some did not go: stay on the product so its photos can be added or retried here
+      const list = await api<any>('/store/products', { query: { q: saved.name, limit: 200 } });
+      setP(list.products.find((x: any) => x.id === saved.id) ?? saved); setPending([]);
+      say(failed ? `Product added, but ${failed} photo${failed > 1 ? 's' : ''} could not be uploaded. Add ${failed > 1 ? 'them' : 'it'} below.` : 'Product added. You can add photos now.', !!failed);
     } catch (err: any) { say(err.message, true); } finally { setBusy(false); }
   }
   const photo = async (run: () => Promise<any>) => {
@@ -82,6 +91,21 @@ function Form({ product, categories, onDone, onCancel }: { product: any | null; 
           {(p.images?.length ?? 0) < 5 && <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Add a photo" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) photo(async () => api(`/store/products/${p.id}/images`, { file: await shrink(file) })); }} />}
         </div>
       )}
+      {!p && (
+        <div style={{ display: 'grid', gap: 8 }}>
+          <b>Photos (up to 5, the first is the cover)</b>
+          <div className="acts">
+            {pending.map((x, i) => (
+              <div key={x.url} style={{ display: 'grid', gap: 4, justifyItems: 'center' }}>
+                <img src={x.url} alt={`Chosen photo ${i + 1}`} style={{ width: 90, height: 90, objectFit: 'contain', border: '1px solid var(--border)', borderRadius: 8 }} />
+                <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { URL.revokeObjectURL(x.url); setPending((l) => l.filter((_, n) => n !== i)); }}>Remove</button>
+              </div>
+            ))}
+          </div>
+          {pending.length < 5 && <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} aria-label="Choose product photos" onChange={(e) => { const chosen = Array.from(e.target.files ?? []).slice(0, 5 - pending.length); e.target.value = ''; setPending((l) => [...l, ...chosen.map((file) => ({ file, url: URL.createObjectURL(file) }))]); }} />}
+          <span className="muted small">JPEG, PNG or WebP. They are uploaded when you press Save.</span>
+        </div>
+      )}
       <div className="acts">
         <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
         {p && <button type="button" className="btn danger" disabled={busy} onClick={remove}>Remove product</button>}
@@ -94,7 +118,10 @@ function Products() {
   const [text, setText] = useState('');
   const [status, setStatus] = useState('all');
   const [editing, setEditing] = useState<any | 'new' | null>(null);
-  const q = useGet<any>('/store/products', { q: useDebounced(text.trim()), status, limit: 200 });
+  const [limit, setLimit] = useState(100);
+  const search = useDebounced(text.trim());
+  useEffect(() => { setLimit(100); }, [search, status]);
+  const q = useGet<any>('/store/products', { q: search, status, limit });
   const close = () => { setEditing(null); q.reload(); };
   return (
     <div className="page narrow">
@@ -116,6 +143,7 @@ function Products() {
             </button>
           ))}
       </>)}
+      <ShowMore shown={q.data?.products?.length ?? 0} total={q.data?.total} onMore={() => setLimit(limit + 100)} />
       <div className="muted small">Camera barcode scanning is in the AAYME app. On the website, type a barcode or use a USB scanner on the Billing page.</div>
     </div>
   );

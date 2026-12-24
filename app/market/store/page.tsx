@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useState } from 'react';
+import { ShowMore } from '@/components/ShowMore';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Storefront, signInHref } from '@/components/Storefront';
 import { AdBanners, BasketFloat, Empty, Failed, Loading, Picture, ProductCard, Ticker } from '@/components/market';
@@ -15,7 +16,9 @@ function Store({ id }: { id: string }) {
   const place = usePlace();
   const base = browsePath();
   const view = useGet<any>(`${base}/stores/${id}`, placeQuery(place));
-  const products = useGet<any>(`${base}/stores/${id}/products`, { category, q });
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [category, q, id]);
+  const products = useGet<any>(`${base}/stores/${id}/products`, { category, q, limit });
   const [pinned, setPinned] = useState(false);
   if (view.error) return <div className="page"><Failed error={view.error} retry={view.reload} /></div>;
   if (!view.data) return <div className="page"><Loading /></div>;
@@ -58,6 +61,7 @@ function Store({ id }: { id: string }) {
       )}
       {products.error ? <Failed error={products.error} retry={products.reload} /> : !products.data ? <Loading /> : !products.data.products.length ? <Empty text="No products found." /> :
         <div className="pgrid">{products.data.products.map((p: any) => <ProductCard key={p.id} p={p} store={{ id: s.id, name: s.name }} />)}</div>}
+      <ShowMore shown={products.data?.products?.length ?? 0} total={products.data?.total} onMore={() => setLimit(limit + 100)} />
       <BasketFloat />
     </div>
   );

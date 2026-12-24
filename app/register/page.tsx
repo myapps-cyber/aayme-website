@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, getSession, openSession, ROLE_HOME, safeNext } from '@/lib/api';
@@ -46,7 +47,7 @@ export default function Register() {
           {store && <div className="box"><b>You are joining a store</b><div className="muted small">After you sign up it is added to your stores and pinned on your home page.</div></div>}
           <div><label className="f" htmlFor="n">Your name</label><input id="n" className="input" autoComplete="name" value={f.name ?? ''} onChange={set('name')} required minLength={2} /></div>
           <div><label className="f" htmlFor="p">Mobile number</label><input id="p" className="input" inputMode="numeric" autoComplete="tel-national" maxLength={10} pattern="\d{10}" title="10-digit mobile number" value={f.phone ?? ''} onChange={digits('phone')} required /></div>
-          <div><label className="f" htmlFor="pw">Password (8 or more characters)</label><input id="pw" className="input" type="password" autoComplete="new-password" minLength={8} value={f.password ?? ''} onChange={set('password')} required /></div>
+          <div><label className="f" htmlFor="pw">Password (8 or more characters)</label><PasswordInput id="pw" className="input" autoComplete="new-password" minLength={8} value={f.password ?? ''} onChange={set('password')} required /></div>
           <div><label className="f" htmlFor="e">Email</label><input id="e" className="input" type="email" autoComplete="email" value={f.email ?? ''} onChange={set('email')} required /><div className="muted small" style={{ marginTop: 4 }}>We email you a code if you forget your password or sign in with a code.</div></div>
           <div><label className="f" htmlFor="a">Address</label><textarea id="a" className="input" rows={2} maxLength={255} value={f.address ?? ''} onChange={set('address')} /></div>
           <div><label className="f" htmlFor="pin">Pincode</label><input id="pin" className="input" inputMode="numeric" maxLength={6} value={f.pincode ?? ''} onChange={digits('pincode')} /></div>

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, getSession } from '@/lib/api';
@@ -45,7 +46,7 @@ export default function NewRetailer() {
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 200px' }}><label className="f">Phone (login id) *</label><input className="input" required inputMode="numeric" maxLength={10} pattern="\d{10}" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} /></div>
           <div style={{ flex: '1 1 160px' }}><label className="f">Pincode *</label><input className="input" required inputMode="numeric" maxLength={6} pattern="\d{6}" value={f.pincode} onChange={(e) => setF({ ...f, pincode: e.target.value.replace(/\D/g, '') })} /></div>
-          <div style={{ flex: '1 1 220px' }}><label className="f">Password (8+ characters) *</label><input className="input" required minLength={8} type="password" value={f.password} onChange={set('password')} /></div>
+          <div style={{ flex: '1 1 220px' }}><label className="f">Password (8+ characters) *</label><PasswordInput className="input" required minLength={8} value={f.password} onChange={set('password')} /></div>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 220px' }}><label className="f">Email (optional)</label><input className="input" type="email" value={f.email} onChange={set('email')} /></div>

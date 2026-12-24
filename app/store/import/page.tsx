@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ShowMore } from '@/components/ShowMore';
 import { useRouter } from 'next/navigation';
 import { Shell, useFlash } from '@/components/Shell';
 import { Empty, Failed, Loading } from '@/components/market';
@@ -20,7 +21,9 @@ function Import() {
   const [stock, setStock] = useState('0');
   const [busy, setBusy] = useState(false);
   const [flash, say] = useFlash();
-  const q = useGet<any>(dist !== null ? '/store/distributor-products' : null, { distributor_id: dist ?? undefined, q: t || undefined });
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setLimit(100); }, [t, dist]);
+  const q = useGet<any>(dist !== null ? '/store/distributor-products' : null, { distributor_id: dist ?? undefined, q: t || undefined, limit });
   const list: any[] = q.data?.products ?? [];
   const free = list.filter((p) => !p.already_in_store);
   const toggle = (id: number) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));

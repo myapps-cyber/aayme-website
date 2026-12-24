@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { api } from '@/lib/api';
 import { Shell, useFlash } from '@/components/Shell';
 
@@ -30,7 +31,7 @@ export default function Team() {
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <input className="input" style={{ flex: '1 1 180px' }} required minLength={2} placeholder="Name" value={f.name} onChange={set('name')} />
           <input className="input" style={{ flex: '1 1 150px' }} required inputMode="numeric" maxLength={10} pattern="\d{10}" placeholder="10-digit phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} />
-          <input className="input" style={{ flex: '1 1 180px' }} required minLength={8} type="password" placeholder="Password (8+ characters)" value={f.password} onChange={set('password')} />
+          <PasswordInput className="input" style={{ flex: '1 1 180px' }} required minLength={8} placeholder="Password (8+ characters)" value={f.password} onChange={set('password')} />
           <input className="input" style={{ flex: '1 1 200px' }} type="email" placeholder="Email (optional)" value={f.email} onChange={set('email')} />
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

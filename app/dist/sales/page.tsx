@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { PasswordInput } from '@/components/PasswordInput';
 import { api, inr } from '@/lib/api';
 import { Shell, useFlash } from '@/components/Shell';
 
@@ -122,7 +123,7 @@ function Sell({ plans, retailers, planId, setPlanId, lead, flash, onDone }: { pl
               <input className="input" placeholder="Mobile number (login id)" required inputMode="numeric" maxLength={10} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} />
               <input className="input" placeholder="Pincode" required inputMode="numeric" maxLength={6} value={f.pincode} onChange={(e) => setF({ ...f, pincode: e.target.value.replace(/\D/g, '') })} />
             </div>
-            <input className="input" type="password" placeholder="Password for the retailer (8+ characters)" minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+            <PasswordInput className="input" placeholder="Password for the retailer (8+ characters)" minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
           </div>
         )}
       </div>
