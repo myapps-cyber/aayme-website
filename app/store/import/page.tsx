@@ -51,7 +51,8 @@ function Import() {
       </div>
       <input className="input" type="search" aria-label="Search the catalogue" placeholder="Name, brand or barcode" value={text} onChange={(e) => setText(e.target.value)} />
       {!!free.length && <div className="acts"><button className="btn ghost sm" onClick={() => setPicked(picked.length === free.length ? [] : free.map((p) => p.id))}>{picked.length === free.length ? 'Clear selection' : `Select all (${free.length})`}</button></div>}
-      {q.error ? <Failed error={q.error} retry={q.reload} /> : !q.data ? <Loading /> : !list.length ? <Empty text="No products found." /> : list.map((p) => (
+      {q.data?.hidden_by_category > 0 && <div className="box" role="note" style={{ marginBottom: 10 }}><b>{q.data.hidden_by_category} more {q.data.hidden_by_category === 1 ? 'product is' : 'products are'} not open to your shop</b><div className="muted small">Your distributor has given you only some product categories. Ask them to add the rest.</div></div>}
+      {q.error ? <Failed error={q.error} retry={q.reload} /> : !q.data ? <Loading /> : !list.length ? <Empty text={q.data.hidden_by_category > 0 ? 'No products are open to your shop. Ask your distributor to add categories.' : 'No products found.'} /> : list.map((p) => (
         <label key={p.id} className="box" style={{ display: 'flex', gap: 12, alignItems: 'center', cursor: p.already_in_store ? 'default' : 'pointer', borderColor: picked.includes(p.id) ? 'var(--green)' : undefined, opacity: p.already_in_store ? .7 : 1 }}>
           <input type="checkbox" checked={picked.includes(p.id)} disabled={p.already_in_store} onChange={() => toggle(p.id)} aria-label={`Select ${p.name}`} />
           <span style={{ flex: 1, display: 'grid', gap: 2 }}>

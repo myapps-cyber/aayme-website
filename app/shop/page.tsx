@@ -36,6 +36,7 @@ export default function Shop() {
   const [sort, setSort] = useState('featured');
   const [showFilters, setShowFilters] = useState(false);
   const [error, setError] = useState('');
+  const [hiddenByCategory, setHiddenByCategory] = useState(0);   // products of this distributor closed to this shop because of its categories
   const [toast, setToast] = useState('');
   // signed out (or not a retailer): the page is a public shop window with list prices; ordering asks for a sign-in
   const [mode, setMode] = useState<'wait' | 'retailer' | 'public'>('wait');
@@ -94,6 +95,7 @@ export default function Shop() {
         ? await api('/public/products', { query: { q: q || undefined, category: category || undefined, limit: 120 }, auth: false })
         : await api(`/retailer/stores/${storeId}/products`, { query: { q: q || undefined, category: category || undefined, limit: 100 } });
       if (mode === 'public') setTotal_(r.total ?? null);
+      setHiddenByCategory(mode === 'retailer' ? Number(r.hidden_by_category ?? 0) : 0);
       r.products.forEach((p: Product) => { known.current[p.id] = p; });
       setProducts(r.products.map(asShopProduct));
       if (!q && !category) setCategories(r.categories ?? []);
@@ -212,13 +214,19 @@ export default function Shop() {
                 </select>
               </div>
             </div>
+            {products !== null && hiddenByCategory > 0 && (
+              <div className="box" role="note" style={{ margin: '0 0 12px', borderColor: 'var(--warn, #d98a00)' }}>
+                <b>{hiddenByCategory} more {hiddenByCategory === 1 ? 'product is' : 'products are'} not open to your shop</b>
+                <div className="muted small">This distributor has given your shop access to only some product categories. To see the rest, ask them to add the categories (Retailers → your shop → Categories).</div>
+              </div>
+            )}
             {products === null ? (
               <div className="agrid">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skel" style={{ height: 360 }} />)}</div>
             ) : !visible.length ? (
               <div className="box" style={{ textAlign: 'center', padding: 40 }}>
                 <div style={{ fontSize: 40 }}>🔍</div>
                 <b>{q || category || filtered ? 'No products match your search' : 'No products are visible to you from this distributor yet'}</b>
-                <p className="muted">{q || category || filtered ? 'Try a different word, or clear the filters.' : 'They may be waiting for approval or not shared with your shop. Ask the distributor to check.'}</p>
+                <p className="muted">{q || category || filtered ? 'Try a different word, or clear the filters.' : hiddenByCategory > 0 ? 'Their products are in categories your shop has not been given. Ask the distributor to add them.' : 'They may be waiting for approval or not shared with your shop. Ask the distributor to check.'}</p>
                 {(q || category || filtered) && <button className="btn ghost" onClick={() => { setQuery(''); setCategory(''); clearFilters(); }}>Clear filters</button>}
               </div>
             ) : (
