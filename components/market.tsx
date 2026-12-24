@@ -60,17 +60,18 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
 export const Ticker = ({ text }: { text: string }) => <div className="ticker" role="status"><span>📢 {text}</span></div>;
 
 /** The company's and paid advertisement banners for one place (for anyone: a signed-in customer's own pincode, or the one chosen on the site). */
-export function useAds(position: 'home' | 'category' | 'store'): any[] {
+export function useAds(position: 'home' | 'category' | 'store', category?: string): any[] {
   const place = usePlace();
   const customer = typeof window !== 'undefined' && getSession()?.role === 'customer';
-  const { data } = useGet<any>(customer ? '/ads/live' : '/browse/ads', { position, ...(customer || !place?.pincode ? {} : { pincode: place.pincode }) });
+  const { data } = useGet<any>(customer ? '/ads/live' : '/browse/ads', { position, ...(position === 'category' && category ? { category } : {}), ...(customer || !place?.pincode ? {} : { pincode: place.pincode }) });
   return data?.banners ?? [];
 }
 const adClick = (id: number) => { if (getSession()?.role === 'customer') api(`/ads/${id}/click`, { method: 'POST', body: {} }).catch(() => {}); };
 
 /** Nothing is shown when there are no banners. */
-export function AdBanners({ position }: { position: 'home' | 'category' | 'store' }) {
-  const banners = useAds(position);
+/** On a category page, `category` picks that category's own banners (and the ones meant for every category). */
+export function AdBanners({ position, category }: { position: 'home' | 'category' | 'store'; category?: string }) {
+  const banners = useAds(position, category);
   if (!banners.length) return null;
   return (
     <div className="banners">

@@ -9,12 +9,13 @@ import { BANNER_RATIO, shrink } from '@/lib/image';
 const CATEGORIES: [string, string][] = [['offer', 'Offer'], ['festival', 'Festival'], ['product', 'Product'], ['brand', 'Brand'], ['other', 'Other']];
 const POSITIONS: [string, string][] = [['home', 'Customer home'], ['category', 'Category page'], ['store', 'Store page']];
 const STATUS: Record<string, [string, string]> = { draft: ['Not submitted', 'warn'], pending: ['Waiting for approval', 'warn'], approved: ['Approved', 'ok'], rejected: ['Not approved', 'bad'], paused: ['Paused', 'bad'] };
-const EMPTY = { title: '', category: 'offer', position: 'home', pincodes: '', starts_on: '', ends_on: '' };
+const EMPTY = { title: '', category: 'offer', position: 'home', target_category: '', pincodes: '', starts_on: '', ends_on: '' };
 
 /** Advertisement banners. The admin adds company banners, approves paid ones and sets plans; a retailer books a paid banner and follows it. */
 export function BannerManager({ admin }: { admin?: boolean }) {
   const list = useGet<any>('/ads');
   const plans = useGet<any>('/ads/plans');
+  const shopCats = useGet<any>('/browse/catalog');   // the categories shoppers can open (for a banner meant for one category)
   const [f, setF] = useState(EMPTY);
   const [planId, setPlanId] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -35,7 +36,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
     if (!file) return say('Choose the banner picture.', true);
     const form = e.target as HTMLFormElement;
     await run(async () => {
-      const a = await api<any>('/ads', { body: { title: f.title.trim(), category: f.category, position: f.position, pincodes: f.pincodes.trim() || null,
+      const a = await api<any>('/ads', { body: { title: f.title.trim(), category: f.category, position: f.position, target_category: f.position === 'category' ? f.target_category || null : null, pincodes: f.pincodes.trim() || null,
         ...(f.starts_on ? { starts_on: f.starts_on } : {}), ...(admin && f.ends_on ? { ends_on: f.ends_on } : {}), ...(!admin ? { plan_id: Number(planId) } : {}) } });
       await upload(a.id, file);
       setF(EMPTY); setFile(null); form.reset();
@@ -53,6 +54,14 @@ export function BannerManager({ admin }: { admin?: boolean }) {
           {!admin && <div><label className="f" htmlFor="plan">Plan</label><select id="plan" className="input" required value={planId} onChange={(e) => setPlanId(e.target.value)}><option value="">Choose a plan</option>{activePlans.map((p: any) => <option key={p.id} value={p.id}>{p.name} · {p.days} days · {inr(p.price)}</option>)}</select></div>}
           <div><label className="f" htmlFor="title">Title</label><input id="title" className="input" required minLength={2} maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
           <div className="two">{select('category', 'Type', CATEGORIES)}{select('position', 'Where it shows', POSITIONS)}</div>
+          {f.position === 'category' && (
+            <div><label className="f" htmlFor="target">Which category page</label>
+              <select id="target" className="input" value={f.target_category} onChange={(e) => setF({ ...f, target_category: e.target.value })}>
+                <option value="">Every category page</option>
+                {(shopCats.data?.categories ?? []).map((c: any) => <option key={c.name} value={c.name}>{c.name}</option>)}
+              </select>
+              <div className="muted small">The banner opens at the top of that category, above its sub-categories.</div></div>
+          )}
           <div><label className="f" htmlFor="pins">Pincodes (empty = everywhere)</label><input id="pins" className="input" value={f.pincodes} onChange={(e) => setF({ ...f, pincodes: e.target.value })} placeholder="e.g. 201301, 1100" /></div>
           <div className="two">
             <div><label className="f" htmlFor="from">Starts</label><input id="from" type="date" className="input" value={f.starts_on} onChange={(e) => setF({ ...f, starts_on: e.target.value })} /></div>
@@ -86,7 +95,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
             <div key={a.id} className="box" style={{ display: 'grid', gap: 8 }}>
               <div className="row-between"><b>{a.title}</b><span className={`tag ${STATUS[a.status][1]}`}>{STATUS[a.status][0]}</span></div>
               {a.image_url && <img className="wide" src={mediaUrl(a.image_url)!} alt={a.title} />}
-              <div className="muted small">{[admin ? a.retailer_name ?? 'Company banner' : null, POSITIONS.find(([v]) => v === a.position)?.[1], a.pincodes || 'All pincodes', a.starts_on && `from ${a.starts_on}`, a.ends_on && `to ${a.ends_on}`, a.plan_name && `${a.plan_name} ${inr(a.price)}`].filter(Boolean).join(' · ')}</div>
+              <div className="muted small">{[admin ? a.retailer_name ?? 'Company banner' : null, POSITIONS.find(([v]) => v === a.position)?.[1] + (a.target_category ? ` · ${a.target_category}` : ''), a.pincodes || 'All pincodes', a.starts_on && `from ${a.starts_on}`, a.ends_on && `to ${a.ends_on}`, a.plan_name && `${a.plan_name} ${inr(a.price)}`].filter(Boolean).join(' · ')}</div>
               <div className="muted small">{a.views} views · {a.clicks} clicks{a.payment_ref ? ` · payment reference ${a.payment_ref}` : ''}</div>
               {a.reject_reason && <div className="err">Reason: {a.reject_reason}</div>}
               {!admin && open && (

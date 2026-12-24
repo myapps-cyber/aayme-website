@@ -23,13 +23,16 @@ function Category({ name, q, initialSub }: { name: string; q: string; initialSub
   const pick = (s: string) => { setSub(s); setBrand(''); };
   return (
     <div className="page">
-      <AdBanners position="category" />
+      <AdBanners position="category" category={name} />
       <h1>{name || (q ? `Results for “${q}”` : 'All products')}</h1>
       {!!f?.sub_categories.length && (
-        <div className="chips">
-          <button className={`chip ${!sub ? 'on' : ''}`} onClick={() => pick('')}>All</button>
-          {f.sub_categories.map((c: any) => <button key={c.name} className={`chip ${sub === c.name ? 'on' : ''}`} onClick={() => pick(c.name)}>{c.name}</button>)}
-        </div>
+        <section aria-label="Sub-categories">
+          <div className="muted small" style={{ margin: '0 0 6px' }}>Sub-categories</div>
+          <div className="chips">
+            <button className={`chip ${!sub ? 'on' : ''}`} onClick={() => pick('')}>All</button>
+            {f.sub_categories.map((c: any) => <button key={c.name} className={`chip ${sub === c.name ? 'on' : ''}`} onClick={() => pick(c.name)}>{c.name} <span className="muted small">({c.products})</span></button>)}
+          </div>
+        </section>
       )}
       <div className="acts">
         <label className="small">Sort <select className="input" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value)}><option value="relevance">Relevance</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="discount">Discount</option></select></label>

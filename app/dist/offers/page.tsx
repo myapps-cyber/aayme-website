@@ -8,7 +8,7 @@ import { useGet } from '@/lib/hooks';
 type Audience = 'all' | 'pincodes' | 'retailers' | 'employee';
 const AUD: [Audience, string][] = [['all', 'All my retailers'], ['pincodes', 'Pincodes'], ['retailers', 'Choose retailers'], ['employee', 'One employee’s retailers']];
 
-/** Send a scheme or offer as a notification: to all retailers, chosen pincodes, hand-picked retailers, or one employee's retailers. */
+/** Send a notice, scheme or offer as a notification: to all retailers, chosen pincodes, hand-picked retailers, or one employee's retailers. */
 function Offers() {
   const [aud, setAud] = useState<Audience>('all');
   const [title, setTitle] = useState('');
@@ -50,7 +50,7 @@ function Offers() {
   return (
     <div className="page narrow">
       {flash}
-      <h1>Offers &amp; notifications</h1>
+      <h1>Notices &amp; offers</h1>
       <div className="box" style={{ display: 'grid', gap: 12 }}>
         <div><label className="f" htmlFor="ot">Title</label><input id="ot" className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} /></div>
         <div><label className="f" htmlFor="ob">Message</label><textarea id="ob" className="input" rows={4} value={body} onChange={(e) => setBody(e.target.value)} /></div>
