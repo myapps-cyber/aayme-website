@@ -39,6 +39,7 @@ export default function Shop() {
   const [error, setError] = useState('');
   const [limit, setLimit] = useState(100);
   const [listTotal, setListTotal] = useState<number | undefined>(undefined);   // all products this distributor has for this shop
+  const [notShared, setNotShared] = useState(false);   // the distributor keeps its whole list from this shop
   const [hiddenByCategory, setHiddenByCategory] = useState(0);   // products of this distributor closed to this shop because of its categories
   const [toast, setToast] = useState('');
   // signed out (or not a retailer): the page is a public shop window with list prices; ordering asks for a sign-in
@@ -99,6 +100,7 @@ export default function Shop() {
         ? await api('/public/products', { query: { q: q || undefined, category: category || undefined, limit: 120 }, auth: false })
         : await api(`/retailer/stores/${storeId}/products`, { query: { q: q || undefined, category: category || undefined, limit } });
       if (mode === 'public') setTotal_(r.total ?? null);
+      setNotShared(mode === 'retailer' && !!r.not_shared);
       setHiddenByCategory(mode === 'retailer' ? Number(r.hidden_by_category ?? 0) : 0);
       setListTotal(mode === 'retailer' ? r.total : undefined);
       r.products.forEach((p: Product) => { known.current[p.id] = p; });
@@ -219,6 +221,12 @@ export default function Shop() {
                 </select>
               </div>
             </div>
+            {products !== null && notShared && (
+              <div className="box" role="note" style={{ margin: '0 0 12px', borderColor: 'var(--warn, #d98a00)' }}>
+                <b>This distributor has not shared its products with you yet</b>
+                <div className="muted small">Ask them to open their product list for your shop. You will be notified when they do.</div>
+              </div>
+            )}
             {products !== null && hiddenByCategory > 0 && (
               <div className="box" role="note" style={{ margin: '0 0 12px', borderColor: 'var(--warn, #d98a00)' }}>
                 <b>{hiddenByCategory} more {hiddenByCategory === 1 ? 'product is' : 'products are'} not open to your shop</b>

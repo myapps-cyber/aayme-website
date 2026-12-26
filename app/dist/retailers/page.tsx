@@ -32,6 +32,11 @@ export default function Retailers() {
     try { await api('/distributor/retailers', { body: { phone } }); setPhone(''); flash('Request sent. If a retailer with this number exists, they have been asked to accept.'); load(); }
     catch (e: any) { flash(e.message, true); } finally { setBusy(false); }
   }
+  async function setVisible(id: number, visible: boolean) {
+    setBusy(true);
+    try { await api(`/distributor/retailers/${id}/products-visibility`, { method: 'PUT', body: { visible } }); flash(visible ? 'Your products are now shown to this retailer.' : 'Your products are now hidden from this retailer.'); load(); }
+    catch (e: any) { flash(e.message, true); } finally { setBusy(false); }
+  }
   const list = (data?.retailers ?? []).filter((r: any) => !text.trim() || `${r.shop_name} ${r.name} ${r.phone}`.toLowerCase().includes(text.trim().toLowerCase()));
 
   return (
@@ -72,10 +77,11 @@ export default function Retailers() {
         <div style={{ display: 'grid', gap: 10 }}>
           {list.map((r: any) => (
             <div key={r.id} className="box" style={{ borderColor: picked.includes(r.id) ? 'var(--green)' : undefined, cursor: selecting ? 'pointer' : undefined }} onClick={selecting ? () => toggle(r.id) : undefined}>
-              <b>{selecting ? (picked.includes(r.id) ? '☑ ' : '☐ ') : ''}{r.shop_name}</b>
+              <b>{selecting ? (picked.includes(r.id) ? '☑ ' : '☐ ') : ''}{r.shop_name}</b>{r.products_hidden && <span className="tag bad" style={{ marginLeft: 8 }}>Sees no products</span>}
               <div className="muted small">{r.name} · {r.phone} · {r.pincode}</div>
               <div className="muted small">Managed by {r.managed_by_name ?? 'distributor'} · due {inr(Number(r.balance_due_paise) / 100)}{r.category_names ? ` · ${r.category_names}` : ''}</div>
-              {!selecting && <div style={{ marginTop: 8 }}><Link className="btn ghost sm" href={`/dist/ledger?retailer_id=${r.id}&name=${encodeURIComponent(r.shop_name)}`}>Khata</Link></div>}
+              {!selecting && <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}><Link className="btn ghost sm" href={`/dist/ledger?retailer_id=${r.id}&name=${encodeURIComponent(r.shop_name)}`}>Khata</Link>
+                {isOwner && <button className="btn ghost sm" disabled={busy} onClick={() => setVisible(r.id, !!r.products_hidden)}>{r.products_hidden ? 'Show my products' : 'Hide my products'}</button>}</div>}
             </div>
           ))}
         </div>

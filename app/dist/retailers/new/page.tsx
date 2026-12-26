@@ -12,6 +12,7 @@ export default function NewRetailer() {
   const [f, setF] = useState({ shop_name: '', name: '', phone: '', pincode: '', password: '', email: '', address: '', gst_no: '' });
   const [team, setTeam] = useState<any[]>([]);
   const [managedBy, setManagedBy] = useState<number | null>(null);
+  const [showProducts, setShowProducts] = useState(false);   // a new retailer sees none of your products until you choose to show them
   const [busy, setBusy] = useState(false);
   const [flashNode, flash] = useFlash();
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -28,6 +29,7 @@ export default function NewRetailer() {
         shop_name: f.shop_name.trim(), name: f.name.trim(), phone: f.phone, pincode: f.pincode, password: f.password,
         ...(f.email.trim() ? { email: f.email.trim() } : {}), ...(f.address.trim() ? { address: f.address.trim() } : {}), ...(f.gst_no.trim() ? { gst_no: f.gst_no.trim().toUpperCase() } : {}),
         ...(managedBy ? { managed_by_id: managedBy } : {}),
+        show_products: showProducts,
       } });
       router.push('/dist/retailers');
     } catch (err: any) { flash(err.message, true); } finally { setBusy(false); }
@@ -62,6 +64,10 @@ export default function NewRetailer() {
             </div>
           </div>
         )}
+        <div>
+          <label className="check"><input type="checkbox" checked={showProducts} onChange={(e) => setShowProducts(e.target.checked)} />Show my products to this retailer</label>
+          <span className="muted small">{showProducts ? 'They can see and order your whole product list.' : 'They will see no products until you turn this on. You can do it later from the Retailers list.'}</span>
+        </div>
         <div><button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create retailer'}</button></div>
       </form>
     </Shell>
