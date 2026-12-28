@@ -4,7 +4,7 @@ import { ShowMore } from '@/components/ShowMore';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Storefront, signInHref } from '@/components/Storefront';
-import { AdBanners, BasketFloat, Empty, Failed, Loading, Picture, ProductCard, Ticker } from '@/components/market';
+import { AdBanners, BasketFloat, Empty, Failed, FulfilmentOptions, Loading, PhotoSlider, ProductCard, Ticker } from '@/components/market';
 import { api, browsePath, getSession, inr, mediaUrl } from '@/lib/api';
 import { useDebounced, useGet } from '@/lib/hooks';
 import { placeQuery, usePlace } from '@/lib/place';
@@ -26,9 +26,8 @@ function Store({ id }: { id: string }) {
   const links = ([['WhatsApp', s.whatsapp_url], ['Facebook', s.facebook_url], ['Instagram', s.instagram_url], ['YouTube', s.youtube_url]] as [string, string | null][]).filter(([, u]) => u && /^https?:\/\//i.test(u));
   return (
     <div className="page">
-      {s.photos?.[0] && <img className="wide" src={mediaUrl(s.photos[0].url)!} alt={s.name} />}
+      <PhotoSlider photos={s.photos?.length ? s.photos : s.photo_url ? [{ id: 0, url: s.photo_url }] : []} alt={s.name} />
       <div className="box line" style={{ flexWrap: 'wrap' }}>
-        {!s.photos?.length && <div className="thumb"><Picture src={s.photo_url} alt={s.name} /></div>}
         <div style={{ flex: 1, minWidth: 220, display: 'grid', gap: 4 }}>
           <h1>{s.name}</h1>
           {s.description && <div className="muted">{s.description}</div>}
@@ -36,9 +35,10 @@ function Store({ id }: { id: string }) {
           <div className="acts">
             <span className={`tag ${s.open_now ? 'ok' : 'bad'}`}>{s.open_now ? 'Open now' : 'Closed'}</span>
             {s.opens_at && <span className="tag">{s.opens_at} – {s.closes_at}</span>}
-            {s.delivery_enabled ? <span className="tag">Delivery {Number(s.delivery_fee) ? inr(s.delivery_fee) : 'free'}{s.free_delivery_above ? `, free above ${inr(s.free_delivery_above)}` : ''}</span> : <span className="tag bad">No delivery</span>}
+            {s.delivery_enabled && <span className="tag">Delivery {Number(s.delivery_fee) ? inr(s.delivery_fee) : 'free'}{s.free_delivery_above ? `, free above ${inr(s.free_delivery_above)}` : ''}</span>}
             {Number(s.min_order) > 0 && <span className="tag">Minimum {inr(s.min_order)}</span>}
           </div>
+          <FulfilmentOptions delivery={!!s.delivery_enabled} pickup={s.pickup_enabled !== false} />
         </div>
         <div className="acts">
           {s.phone && <a className="btn ghost sm" href={`tel:${s.phone}`}>Call</a>}

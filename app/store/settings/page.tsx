@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Shell, useFlash } from '@/components/Shell';
-import { Failed, Loading } from '@/components/market';
+import { Failed, FulfilmentOptions, Loading } from '@/components/market';
 import { api, mediaUrl } from '@/lib/api';
 import { askPlace, useGet } from '@/lib/hooks';
 import { BANNER_RATIO, shrink } from '@/lib/image';
@@ -11,7 +11,7 @@ const TEXT = ['name', 'description', 'phone', 'address', 'pincode', 'opens_at', 
 function Settings() {
   const q = useGet<any>('/store/me');
   const [f, setF] = useState<Record<string, string>>({});
-  const [flags, setFlags] = useState({ delivery_enabled: true, accepts_cod: true, accepts_upi: true, is_active: true });
+  const [flags, setFlags] = useState({ delivery_enabled: true, pickup_enabled: true, accepts_cod: true, accepts_upi: true, is_active: true });
   const [days, setDays] = useState(0);
   const [override, setOverride] = useState<0 | 1 | null>(null);
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
@@ -24,7 +24,7 @@ function Settings() {
     for (const k of TEXT) t[k] = s[k] ?? '';
     setF({ ...t, delivery_fee: s.delivery_fee ?? '0', free_delivery_above: s.free_delivery_above ?? '', min_order: s.min_order ?? '0', dmin: s.delivery_minutes ? String(s.delivery_minutes.min) : '', dmax: s.delivery_minutes ? String(s.delivery_minutes.max) : '', notice: s.notice_text ?? '' });
     setDays(s.notice_expires_at ? Math.max(1, Math.round((new Date(s.notice_expires_at).getTime() - Date.now()) / 86_400_000)) : 0);
-    setFlags({ delivery_enabled: s.delivery_enabled, accepts_cod: s.accepts_cod, accepts_upi: s.accepts_upi || !!s.upi_id, is_active: s.is_active });
+    setFlags({ delivery_enabled: s.delivery_enabled, pickup_enabled: s.pickup_enabled !== false, accepts_cod: s.accepts_cod, accepts_upi: s.accepts_upi || !!s.upi_id, is_active: s.is_active });
     setOverride(s.open_override ?? null); if (s.lat != null) setPos({ lat: s.lat, lng: s.lng }); setLoaded(true);
   }, [q.data, loaded]);
   if (q.error) return <div className="page"><Failed error={q.error} retry={q.reload} /></div>;
@@ -47,14 +47,14 @@ function Settings() {
       <h1>Store settings</h1>
       {flash}
       <div className="box" style={{ display: 'grid', gap: 10 }}>
-        <b>Shop photos (up to 4, the first is the cover)</b>
+        <b>Shop photos (up to 8, shown to customers as a slider; the first is the cover)</b>
         {photos.map((p, i) => (
           <div key={p.id} style={{ display: 'grid', gap: 6 }}>
             <img className="wide" src={mediaUrl(p.url)!} alt={`Shop photo ${i + 1}`} />
             <div className="acts">{i > 0 && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => photo(() => api(`/store/me/photo/${p.id}/cover`, { method: 'POST', body: {} }))}>Make cover</button>}<button type="button" className="btn danger sm" disabled={busy} onClick={() => photo(() => api(`/store/me/photo/${p.id}`, { method: 'DELETE' }))}>Remove</button></div>
           </div>
         ))}
-        {photos.length < 4 && <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Add a shop photo" onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (x) photo(async () => api('/store/me/photo', { file: await shrink(x, BANNER_RATIO) })); }} />}
+        {photos.length < 8 && <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Add a shop photo" onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (x) photo(async () => api('/store/me/photo', { file: await shrink(x, BANNER_RATIO) })); }} />}
       </div>
       <div className="box" style={{ display: 'grid', gap: 12 }}>
         <b>Store</b>
@@ -73,7 +73,9 @@ function Settings() {
       </div>
       <div className="box" style={{ display: 'grid', gap: 12 }}>
         <b>Delivery</b>
-        {toggle('delivery_enabled', 'Deliver to customers')}
+        <span className="muted small">Tap to switch an option on or off. A tick means customers can choose it. Keep at least one on.</span>
+        <FulfilmentOptions delivery={flags.delivery_enabled} pickup={flags.pickup_enabled}
+          onChange={(n) => { if (!n.delivery && !n.pickup) { say('Keep one option on: Home Delivery or Self Pickup.', true); return; } setFlags({ ...flags, delivery_enabled: n.delivery, pickup_enabled: n.pickup }); }} />
         <div className="two">
           {input('delivery_fee', 'Delivery fee (₹)', { type: 'number', min: 0, step: '0.01' })}
           {input('free_delivery_above', 'Free delivery above (₹)', { type: 'number', min: 0, step: '0.01' })}

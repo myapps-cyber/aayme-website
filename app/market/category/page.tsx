@@ -6,6 +6,7 @@ import { AdBanners, BasketFloat, Empty, Failed, Loading, ProductCard } from '@/c
 import { browsePath } from '@/lib/api';
 import { useGet } from '@/lib/hooks';
 import { placeQuery, usePlace } from '@/lib/place';
+import { icon, TINT } from '@/lib/categoryIcon';
 
 const PRICES: [string, number | undefined, number | undefined][] = [['Any price', undefined, undefined], ['Under ₹100', undefined, 100], ['₹100 – ₹500', 100, 500], ['₹500 – ₹2,000', 500, 2000], ['Over ₹2,000', 2000, undefined]];
 
@@ -27,10 +28,15 @@ function Category({ name, q, initialSub }: { name: string; q: string; initialSub
       <h1>{name || (q ? `Results for “${q}”` : 'All products')}</h1>
       {!!f?.sub_categories.length && (
         <section aria-label="Sub-categories">
-          <div className="muted small" style={{ margin: '0 0 6px' }}>Sub-categories</div>
-          <div className="chips">
-            <button className={`chip ${!sub ? 'on' : ''}`} onClick={() => pick('')}>All</button>
-            {f.sub_categories.map((c: any) => <button key={c.name} className={`chip ${sub === c.name ? 'on' : ''}`} onClick={() => pick(c.name)}>{c.name} <span className="muted small">({c.products})</span></button>)}
+          <div className="muted small" style={{ margin: '0 0 8px' }}>{sub ? `${name || 'All'} › ${sub}` : 'Shop by sub-category'}</div>
+          <div className="cats">
+            {[{ name: '', products: r.data.total }, ...f.sub_categories].map((c: any, i: number) => (
+              <button key={c.name || 'all'} type="button" className={`cat ${sub === c.name ? 'on' : ''}`} aria-pressed={sub === c.name} onClick={() => pick(c.name)} style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }}>
+                <i style={{ background: TINT[i % TINT.length], outline: sub === c.name ? '2px solid var(--red, #D71920)' : 'none' }}>{c.name ? icon(c.name) : '▦'}</i>
+                <span style={{ fontWeight: sub === c.name ? 800 : 500 }}>{c.name || 'All'}</span>
+                <span className="muted small">({c.products})</span>
+              </button>
+            ))}
           </div>
         </section>
       )}

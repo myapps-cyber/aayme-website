@@ -44,12 +44,12 @@ function Staff() {
           </div>
           {filtering && <div className="row-between"><span className="muted small">{shown.length} of {staff.length} employees</span><button className="btn ghost sm" onClick={() => { setZone(''); setState(''); setDistrict(''); }}>Clear filters</button></div>}
           {!shown.length ? <Empty text="No employees match these filters." /> : shown.map((s: any) => (
-            <Link key={s.id} href={`/admin/staff/form?id=${s.id}`} className="box" style={{ display: 'grid', gap: 3 }}>
-              <span className="row-between"><b>{s.name}</b><span className={`tag ${s.is_active ? 'ok' : 'bad'}`}>{s.is_active ? 'Active' : 'Inactive'}</span></span>
+            <div key={s.id} className="box" style={{ display: 'grid', gap: 3 }}>
+              <span className="row-between"><Link href={`/admin/staff/form?id=${s.id}`}><b>{s.name}</b></Link><span className="acts"><span className={`tag ${s.is_active ? 'ok' : 'bad'}`}>{s.is_active ? 'Active' : 'Inactive'}</span><Link className="btn ghost sm" href={`/admin/staff/view?id=${s.id}`}>View</Link></span></span>
               <span className="muted small">{s.phone}{s.email ? ` · ${s.email}` : ''}</span>
               <span className="muted small">{s.state ? `${s.zone} zone · ${s.state}${s.district ? ` · ${s.district}` : ''}` : 'Territory not set'}</span>
               <span className="muted small">{s.role_name ? `Role: ${s.role_name}` : 'Custom powers'} · {s.actions.length} actions · {s.distributors_created ?? 0} distributors</span>
-            </Link>
+            </div>
           ))}
         </>
       )}

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, getSession } from '@/lib/api';
 import { Shell, useFlash } from '@/components/Shell';
+import { useGet } from '@/lib/hooks';
 
 export default function NewRetailer() {
   const router = useRouter();
@@ -12,6 +13,8 @@ export default function NewRetailer() {
   const [f, setF] = useState({ shop_name: '', name: '', phone: '', pincode: '', password: '', email: '', address: '', gst_no: '' });
   const [team, setTeam] = useState<any[]>([]);
   const [managedBy, setManagedBy] = useState<number | null>(null);
+  const me = useGet<any>(getSession()?.role === 'distributor' || getSession()?.role === 'employee' ? '/distributor/me' : null);
+  const freelancer = !!me.data?.is_freelancer;   // a freelancer has no products to show
   const [showProducts, setShowProducts] = useState(false);   // a new retailer sees none of your products until you choose to show them
   const [busy, setBusy] = useState(false);
   const [flashNode, flash] = useFlash();
@@ -64,10 +67,10 @@ export default function NewRetailer() {
             </div>
           </div>
         )}
-        <div>
+        {!freelancer && <div>
           <label className="check"><input type="checkbox" checked={showProducts} onChange={(e) => setShowProducts(e.target.checked)} />Show my products to this retailer</label>
           <span className="muted small">{showProducts ? 'They can see and order your whole product list.' : 'They will see no products until you turn this on. You can do it later from the Retailers list.'}</span>
-        </div>
+        </div>}
         <div><button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create retailer'}</button></div>
       </form>
     </Shell>

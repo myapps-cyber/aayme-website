@@ -3,8 +3,40 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api, getSession, inr } from '@/lib/api';
 import { Shell, useFlash } from '@/components/Shell';
+import { Failed } from '@/components/market';
+import { useGet } from '@/lib/hooks';
+
+/** The retailers a freelancer brought in, with what each has bought and what it earned. */
+function FreelancerRetailers() {
+  const q = useGet<any>('/freelancer/retailers');
+  const [text, setText] = useState('');
+  const list = (q.data?.retailers ?? []).filter((r: any) => !text.trim() || `${r.shop_name} ${r.name} ${r.phone}`.toLowerCase().includes(text.trim().toLowerCase()));
+  return (
+    <Shell roles={['distributor']}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', margin: '20px 0 12px' }}><h2 style={{ margin: 0, flex: 1 }}>My retailers</h2><Link href="/dist/retailers/new" className="btn sm">Add retailer</Link></div>
+      <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search by shop, name or phone" aria-label="Search retailers" style={{ marginBottom: 12 }} />
+      {q.error ? <Failed error={q.error} retry={q.reload} /> : !q.data ? <div className="skel" style={{ height: 100 }} /> : !q.data.retailers.length ? <div className="box muted">No retailers yet. Add the first one.</div> : !list.length ? <div className="box muted">No retailer matches your search.</div> : (
+        <div style={{ display: 'grid', gap: 10 }}>
+          {list.map((r: any) => (
+            <div key={r.id} className="box" style={{ display: 'grid', gap: 3 }}>
+              <span className="row-between"><b>{r.shop_name}</b><b style={{ color: '#15803D' }}>Earned {inr(r.commission)}</b></span>
+              <span className="muted small">{r.name} · {r.phone} · {r.pincode}</span>
+              <span className="muted small">{r.orders} delivered order{r.orders === 1 ? '' : 's'} · bought {inr(r.sales)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Shell>
+  );
+}
 
 export default function Retailers() {
+  const me = useGet<any>(getSession()?.role === 'distributor' ? '/distributor/me' : null);
+  if (me.data?.is_freelancer) return <FreelancerRetailers />;
+  return <AllRetailers />;
+}
+
+function AllRetailers() {
   const isOwner = getSession()?.role === 'distributor';
   const [data, setData] = useState<any>(null);
   const [team, setTeam] = useState<any[]>([]);

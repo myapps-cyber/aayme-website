@@ -29,7 +29,7 @@ function Detail({ id, onChanged }: { id: number; onChanged: () => void }) {
     <div style={{ display: 'grid', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
       {flash}
       {o.items.map((i: any) => <div key={i.id} className="row-between"><span>{i.name} × {i.qty}</span><span>{inr(i.line_total)}</span></div>)}
-      {o.delivery_address && <div className="muted small">Deliver to: {o.delivery_address}</div>}
+      {o.fulfilment === 'pickup' ? <div className="small"><b>Self pickup:</b> the customer will collect it from your shop</div> : o.delivery_address && <div className="muted small">Deliver to: {o.delivery_address}</div>}
       {o.note && <div className="muted small">Note: {o.note}</div>}
       {o.network && <div className="low">AAYME network order: this customer belongs to {o.network.customer_of ?? 'another store'}. Commission {o.network.commission_pct.join(' / ')}%{o.network.commission ? ` · charged ${inr(o.network.commission)}` : ' · charged when delivered and paid'}</div>}
       {o.partner && <div className="low">Brought by partner {o.partner.shop ?? ''}. Incentive {inr(o.partner.incentive)}</div>}

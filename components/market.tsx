@@ -42,18 +42,76 @@ export function ProductCard({ p, store }: { p: any; store?: { id: number; name: 
   );
 }
 
-export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
+/** Home delivery and self pickup, each with a tick when on. Read-only on a store card and page; with `onChange` it is a pair of tappable cards. */
+export function FulfilmentOptions({ delivery, pickup, onChange }: { delivery: boolean; pickup: boolean; onChange?: (next: { delivery: boolean; pickup: boolean }) => void }) {
+  const opt = (key: 'delivery' | 'pickup', icon: string, title: string, sub: string, on: boolean) => {
+    const body = (<><span aria-hidden="true" className="fo-ico">{icon}</span><span className="fo-txt"><b>{title}</b><span className="muted small">{sub}</span></span>{on ? <span className="fo-tick" aria-hidden="true">✓</span> : <span className="fo-ring" aria-hidden="true" />}</>);
+    if (!onChange) return <div className={`fo ${on ? 'on' : 'off'}`}>{body}</div>;
+    return <button type="button" role="checkbox" aria-checked={on} aria-label={title} className={`fo btn-fo ${on ? 'on' : ''}`} onClick={() => onChange({ delivery: key === 'delivery' ? !delivery : delivery, pickup: key === 'pickup' ? !pickup : pickup })}>{body}</button>;
+  };
+  return <div className={`fos ${onChange ? 'pick' : ''}`}>{opt('delivery', '🛵', 'Home Delivery', 'by Retailer', delivery)}{opt('pickup', '🏪', 'Self Pickup', 'By Customer from Shop', pickup)}</div>;
+}
+
+/** The shop photos as a slider: one picture at a time, arrows and dots, moving on by itself. A picture that cannot be loaded is skipped; with none left nothing is drawn. */
+export function PhotoSlider({ photos, alt }: { photos: { id: number; url: string }[]; alt: string }) {
+  const [bad, setBad] = useState<number[]>([]);
+  const [at, setAt] = useState(0);
+  const shown = photos.filter((p) => !bad.includes(p.id));
+  const n = shown.length;
+  useEffect(() => { setAt(0); }, [n]);
+  useEffect(() => {
+    if (n < 2 || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
+    const t = setInterval(() => setAt((i) => (i + 1) % n), 4000);
+    return () => clearInterval(t);
+  }, [n]);
+  if (!n) return null;
+  const go = (d: number) => setAt((i) => (i + d + n) % n);
   return (
-    <Link href={`/market/store?id=${s.id}`} className="card">
-      <div className="line">
-        <div className="thumb"><Picture src={s.photo_url} alt={s.name} /></div>
-        <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 3 }}>
-          <b>{pinned ? '📌 ' : ''}{s.name}</b>
-          <span className="muted small">{[s.address, s.distance_km != null ? `${s.distance_km} km` : ''].filter(Boolean).join(' · ')}</span>
-          <span><span className={`tag ${s.open_now ? 'ok' : 'bad'}`}>{s.open_now ? 'Open' : 'Closed'}</span> {s.delivery_enabled && <span className="tag">Delivery {Number(s.delivery_fee) ? inr(s.delivery_fee) : 'free'}</span>}</span>
+    <div className="slider" role="group" aria-roledescription="carousel" aria-label={`${alt} photos`}>
+      <div className="slides" style={{ transform: `translateX(-${at * 100}%)` }}>
+        {shown.map((p, i) => <img key={p.id} src={mediaUrl(p.url)!} alt={`${alt} photo ${i + 1} of ${n}`} onError={() => setBad((b) => (b.includes(p.id) ? b : [...b, p.id]))} />)}
+      </div>
+      {n > 1 && (<>
+        <button type="button" className="sl-arrow l" aria-label="Previous photo" onClick={() => go(-1)}>‹</button>
+        <button type="button" className="sl-arrow r" aria-label="Next photo" onClick={() => go(1)}>›</button>
+        <div className="sl-dots">{shown.map((p, i) => <button type="button" key={p.id} className={i === at ? 'on' : ''} aria-label={`Photo ${i + 1}`} aria-current={i === at} onClick={() => setAt(i)} />)}</div>
+      </>)}
+    </div>
+  );
+}
+
+/** A store in a list: the shop photo beside the name, what it sells, where it is, delivery time and open now; what delivery costs; contact and social links; and its notice on a bar underneath. */
+export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
+  const social = ([['WhatsApp', 'whatsapp_url', '#25D366'], ['Instagram', 'instagram_url', '#E1306C'], ['YouTube', 'youtube_url', '#FF0000'], ['Facebook', 'facebook_url', '#1877F2']] as [string, string, string][]).filter(([, k]) => s[k] && /^https?:\/\//i.test(s[k]));
+  const place = [s.address, s.pincode].filter(Boolean).join(', ');
+  const costs = [s.delivery_enabled ? `Delivery ${Number(s.delivery_fee) ? inr(s.delivery_fee) : 'free'}${s.free_delivery_above && Number(s.delivery_fee) ? ` • Free above ${inr(s.free_delivery_above)}` : ''}` : '', Number(s.min_order) > 0 ? `Minimum order ${inr(s.min_order)}` : ''].filter(Boolean).join('  ·  ');
+  return (
+    <div className="scard-wrap">
+      <div className={`card scard ${pinned ? 'pinned' : ''}`}>
+        {pinned && <span className="tag ok" style={{ justifySelf: 'start' }}>📌 Your store</span>}
+        <div className="scard-top">
+          <Link href={`/market/store?id=${s.id}`} className="scard-photo" aria-label={`Open ${s.name}`}><Picture src={s.photo_url} alt={s.name} /></Link>
+          <div className="scard-info">
+            <Link href={`/market/store?id=${s.id}`}><b className="scard-name">{s.name}</b></Link>
+            {s.description && <span className="muted">{s.description}</span>}
+            {place && <span className="muted small">📍 {place}{s.distance_km != null ? ` · ${s.distance_km} km` : ''}</span>}
+            <span className="acts">
+              {s.delivery_minutes && <span className="pill-g">🕒 {s.delivery_minutes.min}-{s.delivery_minutes.max} min</span>}
+              <span className={`pill-s ${s.open_now ? 'open' : 'closed'}`}>{s.open_now ? 'Open now' : 'Closed'}</span>
+            </span>
+          </div>
+        </div>
+        <FulfilmentOptions delivery={!!s.delivery_enabled} pickup={s.pickup_enabled !== false} />
+        {costs && <span className="muted small">{costs}</span>}
+        <div className="contact-bar">
+          {s.phone && <a className="cb-call" href={`tel:${s.phone}`} aria-label="Call the shop">📞</a>}
+          {social.map(([l, k, c]) => <a key={l} href={s[k]} target="_blank" rel="noreferrer noopener" aria-label={l} style={{ color: c }}><b>{l}</b></a>)}
+          <span style={{ flex: 1 }} />
+          <Link href={`/market/store?id=${s.id}`} className="btn sm">Visit store</Link>
         </div>
       </div>
-    </Link>
+      {s.notice && <div className="notice-bar" role="note"><span>📢 NOTICE</span><b>{s.notice}</b></div>}
+    </div>
   );
 }
 

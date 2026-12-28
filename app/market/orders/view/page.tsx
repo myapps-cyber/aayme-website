@@ -27,7 +27,7 @@ function Order({ id }: { id: string }) {
       <div className="row-between"><h1>{o.store_name}</h1><span className={`tag ${STATUS[o.status]?.[1] ?? ''}`}>{STATUS[o.status]?.[0] ?? o.status}</span></div>
       <div className="muted">Order #{o.id} · {when(o.created_at)}</div>
       {at >= 0 && <div className="tl">{STEPS.map((s, i) => <span key={s} className={`st ${i <= at ? 'done' : ''}`}>{STATUS[s][0]}</span>)}</div>}
-      {o.delivery_address && <div className="box"><div className="muted small">Deliver to</div>{o.delivery_address}</div>}
+      {o.fulfilment === 'pickup' ? <div className="box"><div className="muted small">Self pickup</div>Collect it from the shop. There is no delivery fee.</div> : o.delivery_address && <div className="box"><div className="muted small">Deliver to</div>{o.delivery_address}</div>}
       <div className="box" style={{ display: 'grid', gap: 8 }}>
         {o.items.map((i: any) => <div key={i.id} className="row-between"><span>{i.name} × {i.qty}</span><b>{inr(i.line_total)}</b></div>)}
         <hr style={{ width: '100%', border: 0, borderTop: '1px solid var(--border)' }} />
