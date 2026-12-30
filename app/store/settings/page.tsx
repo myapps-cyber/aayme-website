@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Shell, useFlash } from '@/components/Shell';
-import { Failed, FulfilmentOptions, Loading } from '@/components/market';
+import { DOC_KINDS, DocLightbox, docLabel, Failed, FulfilmentOptions, Loading } from '@/components/market';
 import { api, mediaUrl } from '@/lib/api';
 import { askPlace, useGet } from '@/lib/hooks';
 import { BANNER_RATIO, shrink } from '@/lib/image';
 
-const TEXT = ['name', 'description', 'phone', 'address', 'pincode', 'opens_at', 'closes_at', 'upi_id', 'upi_payee', 'whatsapp_url', 'facebook_url', 'instagram_url', 'youtube_url'] as const;
+const TEXT = ['name', 'description', 'about_text', 'phone', 'address', 'pincode', 'opens_at', 'closes_at', 'upi_id', 'upi_payee', 'whatsapp_url', 'facebook_url', 'instagram_url', 'youtube_url'] as const;
 
 function Settings() {
   const q = useGet<any>('/store/me');
@@ -18,6 +18,10 @@ function Settings() {
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [flash, say] = useFlash();
+  const [docKind, setDocKind] = useState('gst');
+  const [docTitle, setDocTitle] = useState('');
+  const [docNumber, setDocNumber] = useState('');
+  const [docView, setDocView] = useState<any>(null);
   useEffect(() => {
     const s = q.data?.store; if (!s || loaded) return;   // only the first load fills the form, so a photo upload keeps unsaved typing
     const t: Record<string, string> = {};
@@ -30,6 +34,7 @@ function Settings() {
   if (q.error) return <div className="page"><Failed error={q.error} retry={q.reload} /></div>;
   if (!q.data || !loaded) return <div className="page"><Loading /></div>;
   const photos: any[] = q.data.store.photos ?? [];
+  const docs: any[] = q.data.store.documents ?? [];
   const nul = (v?: string) => (v && v.trim() ? v.trim() : null);
 
   async function save(e: React.FormEvent) {
@@ -59,13 +64,42 @@ function Settings() {
       <div className="box" style={{ display: 'grid', gap: 12 }}>
         <b>Store</b>
         {input('name', 'Store name', { required: true, minLength: 2 })}
-        {input('description', 'About the store', { maxLength: 500 })}
+        {input('description', 'Short line about the store (shown on the store card)', { maxLength: 500 })}
         <div className="two">{input('phone', 'Store phone', { pattern: '\\d{10}', title: '10-digit number', maxLength: 10, inputMode: 'numeric' })}{input('pincode', 'Pincode', { pattern: '\\d{6}', title: '6 digits', maxLength: 6, inputMode: 'numeric' })}</div>
         {input('address', 'Address', { maxLength: 255 })}
         <div className="muted small">{pos ? `Shop location saved (${pos.lat}, ${pos.lng}). Customers nearby find you by it.` : 'Pin your shop location so customers nearby can find you.'}</div>
         <button type="button" className="btn ghost sm" onClick={async () => { const p = await askPlace(); if (p) setPos(p); else say('Allow location in your browser to use it.', true); }}>Use my current location (when you are at the shop)</button>
         {toggle('is_active', 'Store switched on (off hides it from customers)')}
       </div>
+      <div className="box" style={{ display: 'grid', gap: 10 }}>
+        <b>About us</b>
+        <div className="muted small">Customers open this from the “About us” button on your store card. Tell them who you are: how long you have been in business, what you are known for, brands you deal in.</div>
+        <textarea id="about_text" className="input" rows={6} maxLength={2000} aria-label="About us" placeholder="e.g. Serving Varanasi since 1998. Authorised dealer of ..." value={f.about_text ?? ''} onChange={(e) => setF((v) => ({ ...v, about_text: e.target.value }))} />
+        <div className="muted small">Save the store after writing. Papers below are saved as soon as you add them.</div>
+      </div>
+      <div className="box" style={{ display: 'grid', gap: 10 }}>
+        <b>Papers ({docs.length}/10): GST certificate, licence, FSSAI…</b>
+        <div className="muted small">Customers see these pictures under “About us” on your store. Add only what you want them to see.</div>
+        {docs.length > 0 && (
+          <div className="docs">
+            {docs.map((d) => (
+              <div key={d.id} className="doc">
+                <button type="button" className="doc" onClick={() => setDocView(d)} aria-label={`View ${docLabel(d)}`}><img src={mediaUrl(d.url)!} alt={docLabel(d)} /><b>{docLabel(d)}</b>{d.number && <span className="muted small">{d.number}</span>}</button>
+                <button type="button" className="btn danger sm" disabled={busy} onClick={() => photo(() => api(`/store/me/documents/${d.id}`, { method: 'DELETE' }))}>Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {docs.length < 10 && (
+          <div style={{ display: 'grid', gap: 8 }}>
+            <div className="acts">{DOC_KINDS.map(([k, l]) => <button type="button" key={k} className={`chip ${docKind === k ? 'on' : ''}`} onClick={() => setDocKind(k)}>{l}</button>)}</div>
+            {docKind === 'other' && <div><label className="f" htmlFor="doc_title">What is it?</label><input id="doc_title" className="input" maxLength={80} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="e.g. Dealer certificate" /></div>}
+            <div><label className="f" htmlFor="doc_number">Number on it (optional)</label><input id="doc_number" className="input" maxLength={40} value={docNumber} onChange={(e) => setDocNumber(e.target.value)} placeholder={docKind === 'gst' ? '09ABCDE1234F1Z5' : ''} /></div>
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label="Add a paper" onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ''; if (x) photo(async () => { await api('/store/me/documents', { file: await shrink(x, undefined, 2000), query: { kind: docKind, title: docKind === 'other' ? docTitle.trim() : '', number: docNumber.trim() } }); setDocTitle(''); setDocNumber(''); }); }} />
+          </div>
+        )}
+      </div>
+      <DocLightbox doc={docView} onClose={() => setDocView(null)} />
       <div className="box" style={{ display: 'grid', gap: 12 }}>
         <b>Opening hours</b>
         <div className="two">{input('opens_at', 'Opens', { type: 'time' })}{input('closes_at', 'Closes', { type: 'time' })}</div>

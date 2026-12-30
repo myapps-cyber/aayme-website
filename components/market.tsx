@@ -107,10 +107,35 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
           {s.phone && <a className="cb-call" href={`tel:${s.phone}`} aria-label="Call the shop">📞</a>}
           {social.map(([l, k, c]) => <a key={l} href={s[k]} target="_blank" rel="noreferrer noopener" aria-label={l} style={{ color: c }}><b>{l}</b></a>)}
           <span style={{ flex: 1 }} />
+          <Link href={`/market/store/about?id=${s.id}`} className="btn ghost sm">About us</Link>
           <Link href={`/market/store?id=${s.id}`} className="btn sm">Visit store</Link>
         </div>
       </div>
       {s.notice && <div className="notice-bar" role="note"><span>📢 NOTICE</span><b>{s.notice}</b></div>}
+    </div>
+  );
+}
+
+/** The papers a shop shows under "About us" (GST certificate, licence...). */
+export const DOC_KINDS: [string, string][] = [['gst', 'GST certificate'], ['licence', 'Licence'], ['fssai', 'FSSAI'], ['shop_act', 'Shop Act'], ['pan', 'PAN'], ['other', 'Other']];
+export const docLabel = (d: { kind: string; title?: string | null }) => d.title || DOC_KINDS.find(([k]) => k === d.kind)?.[1] || 'Document';
+
+/** One paper's picture at full size on a dark background. Escape, the Close button or a click outside closes it. */
+export function DocLightbox({ doc, onClose }: { doc: { kind: string; title?: string | null; number?: string | null; url: string } | null; onClose: () => void }) {
+  useEffect(() => {
+    if (!doc) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [doc, onClose]);
+  if (!doc) return null;
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={docLabel(doc)} onClick={onClose}>
+      <div className="line" style={{ justifyContent: 'space-between' }}>
+        <div><b>{docLabel(doc)}</b>{doc.number && <div className="small">{doc.number}</div>}</div>
+        <button type="button" className="btn ghost sm" onClick={onClose} autoFocus>Close</button>
+      </div>
+      <div className="pic"><img src={mediaUrl(doc.url)!} alt={docLabel(doc)} /></div>
     </div>
   );
 }
